@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>申込詳細 | 医院側</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+  /* ページ全体 */
+  .auth-page{ background:#f3eef9; }
+  .auth-container{ max-width: 1100px; }
+  .auth-form{ overflow:hidden; }
+
+  /* 上部メタ */
+  .meta {
+    margin-bottom: 14px;
+    font-weight: 800;
+    color: rgba(0,0,0,.75);
+    line-height: 1.7;
+  }
+  .meta .k{ display:inline-block; min-width: 110px; color: rgba(0,0,0,.55); font-weight: 900; }
+  .meta .v{ color:#0b67d0; font-weight: 900; }
+  .pill{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    background: rgba(0,0,0,.06);
+    font-weight: 900;
+    color: rgba(0,0,0,.75);
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-weight: 900;
+    font-size: 12px;
+    margin-left: 8px;
+    background: rgba(0,0,0,.06);
+  }
+  .badge.facility{ background: rgba(46, 125, 50, 0.14); color: #1b5e20; }
+  .badge.personal{ background: rgba(33, 150, 243, 0.14); color: #0b67d0; }
+
+  /* テーブルラッパ（狭い時だけ横スクロール） */
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+  }
+
+  /* テーブル */
+  .patient-table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout: fixed;
+    min-width: 900px;
+  }
+  .patient-table th{
+    background:#2e9f6b;
+    color:#fff;
+    padding:10px;
+    font-weight:900;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .patient-table td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    background:#fff;
+    vertical-align: top;
+    font-size: 14px;
+    word-break: break-word;
+  }
+
+  /* 各列（割合） */
+  .col-name   { width: 18%; }
+  .col-gender { width: 8%;  }
+  .col-birth  { width: 14%; }
+  .col-part   { width: 10%; }
+  .col-sym    { width: 16%; }
+  .col-notes  { width: 16%; }
+  .col-img    { width: 18%; }
+
+  /* 名前表示 */
+  .name-main{ font-weight: 900; font-size: 16px; }
+  .name-sub { color: rgba(0,0,0,.55); font-weight: 800; font-size: 13px; margin-top:4px; }
+  .age-sub  { color: rgba(0,0,0,.55); font-weight: 900; font-size: 13px; margin-top:4px; }
+
+  /* サムネ */
+  .thumbs{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .thumb{
+    width:44px;
+    height:44px;
+    object-fit:cover;
+    border-radius:8px;
+    cursor:pointer;
+    border: 2px solid rgba(0,0,0,.1);
+    background: rgba(0,0,0,.04);
+    transition: transform .15s ease;
+  }
+  .thumb:hover{ transform: scale(1.06); }
+
+  /* モーダル */
+  .image-modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.85);
+    z-index:9999;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+  }
+  .image-modal-inner{
+    position: relative;
+    max-width: 92vw;
+    max-height: 88vh;
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .image-modal img{
+    max-width: 92vw;
+    max-height: 78vh;
+    border-radius:12px;
+    background: #111;
+  }
+
+  /* 画像モーダルの操作バー */
+  .modal-actions{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .modal-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-weight: 900;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    backdrop-filter: blur(10px);
+  }
+  .modal-btn:hover{
+    background: rgba(255,255,255,0.26);
+  }
+
+  /* 備考（最下部） */
+  .remarks-wrap{
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.95);
+    border: 1px solid rgba(0,0,0,.08);
+  }
+  .remarks-title{
+    font-weight: 900;
+    margin-bottom: 8px;
+    color: rgba(0,0,0,.75);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .remarks-body{
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.7;
+    font-weight: 800;
+    background: rgba(0,0,0,.04);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,.06);
+  }
+
+  /* 個人申込カード */
+  .personal-card{
+    background: rgba(255,255,255,.95);
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .personal-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .personal-box{
+    background: rgba(0,0,0,.03);
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .personal-h{
+    font-weight: 900;
+    margin-bottom: 8px;
+    color: rgba(0,0,0,.75);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .kv{
+    font-weight: 800;
+    line-height: 1.7;
+    color: rgba(0,0,0,.78);
+  }
+  .kv b{
+    display:inline-block;
+    min-width: 90px;
+    color: rgba(0,0,0,.55);
+    font-weight: 900;
+  }
+  @media (max-width: 820px){
+    .personal-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* スマホ時 */
+  @media (max-width: 600px){
+    .patient-table{ min-width: 760px; }
+    .meta .k{ min-width: 96px; }
+  }
+
+  /* 印刷最適化（A4 + 画像列非表示） */
+  @page { size: A4 portrait; margin: 10mm; }
+
+  @media print{
+    body, .auth-page { background:#fff !important; }
+    .auth-container{ max-width: none !important; }
+    .auth-form{ overflow: visible !important; }
+    .back-button{ display:none !important; }
+    .image-modal{ display:none !important; }
+
+    /* 色が消える/薄くなる対策 */
+    *{
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* 施設用（表）が消える事故対策 */
+    .table-wrap{ overflow: visible !important; }
+    .patient-table{
+      min-width: 0 !important;
+      width: 100% !important;
+      table-layout: fixed !important;
+    }
+
+    /* 印刷時だけ画像列は消す */
+    .col-img{ display:none !important; }
+
+    .patient-table th{
+      background: #fff !important;
+      color: #000 !important;
+      border-top: 1px solid #999 !important;
+      border-bottom: 1px solid #999 !important;
+    }
+    .patient-table td{
+      border-bottom: 1px solid #bbb !important;
+    }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+
+    /* ✅ 個人用（personal）で真っ白になる事故対策：gridをやめる */
+    .personal-grid{ display:block !important; }
+    .personal-box{
+      margin: 0 0 10px 0 !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* ✅ 印刷は画像なし（一覧印刷と同じ思想） */
+    .personal-box.images-box,
+    .thumbs,
+    .thumb{
+      display:none !important;
+    }
+
+    /* モーダル用ボタン等は印刷不要 */
+    .modal-actions, .modal-btn { display:none !important; }
+  }
+</style>
+</head>
+
+<body class="auth-page">
+
+<header class="auth-header">
+  <h1><i class="fas fa-file-medical"></i> 申込詳細</h1>
+
+  <!-- 一覧へ戻る -->
+  <a href="{{ url_for('pages.admin_visit_lists') }}" class="back-button">
+    <i class="fas fa-arrow-left"></i> 戻る
+  </a>
+</header>
+
+<main class="auth-container">
+  <div class="auth-form">
+
+    {% set title_month = (data.get("titleMonth") if data else None) or (data.get("month") if data else None) %}
+    {% set title_day   = (data.get("titleDay") if data else None) or (data.get("day") if data else None) %}
+    {% set facility_remarks = (data.get("facilityRemarks") if data else None) %}
+
+    {# 個人用のデータ #}
+    {% set applicant = (data.get("applicant") if data else {}) or {} %}
+    {% set billing   = (data.get("billing") if data else {}) or {} %}
+    {% set pharmacy  = (data.get("pharmacy") if data else {}) or {} %}
+    {% set personal_remarks = (data.get("remarks") if data else None) %}
+    {% set personal_images = (data.get("images") if data else []) or [] %}
+    {% set personal_sender =
+        (data.get("display_name") if data else None)
+        or (applicant.get("name") if applicant else None)
+        or "個人申し込み"
+    %}
+
+    <div class="meta">
+      <div>
+        <span class="k">送信元</span>：
+        <span class="v">
+          {% if vl.kind == "personal" %}
+            {{ personal_sender }}
+          {% else %}
+            {{ facility_name }}
+          {% endif %}
+        </span>
+        {% if vl.kind == "personal" %}
+          <span class="badge personal"><i class="fas fa-user"></i> 個人</span>
+        {% else %}
+          <span class="badge facility"><i class="fas fa-building"></i> 施設</span>
+        {% endif %}
+      </div>
+
+      <div>
+        <span class="k">訪問希望日</span>：
+        <span class="v">
+          {% if title_month and title_day %}
+            {{ title_month }}月{{ title_day }}日
+          {% else %}
+            -
+          {% endif %}
+        </span>
+      </div>
+
+      <div>
+        <span class="k">患者数</span>：
+        <span class="pill">
+          {% if vl.kind == "personal" %}
+            1名
+          {% else %}
+            {{ patients_view|length }}名
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    {# ============================
+       ✅ 個人申し込み表示
+       ============================ #}
+    {% if vl.kind == "personal" %}
+
+      <div class="personal-card">
+        <div class="personal-grid">
+
+          <div class="personal-box">
+            <div class="personal-h"><i class="fas fa-user"></i> 申し込み者</div>
+            <div class="kv">
+              <div><b>氏名</b> {{ applicant.get("name","") }}</div>
+              <div><b>郵便番号</b> {{ applicant.get("zip","") }}</div>
+              <div><b>住所</b> {{ applicant.get("address","") }}</div>
+              <div><b>電話</b> {{ applicant.get("tel","") }}</div>
+              <div><b>FAX</b> {{ applicant.get("fax","") }}</div>
+            </div>
+          </div>
+
+          <div class="personal-box">
+            <div class="personal-h"><i class="fas fa-credit-card"></i> 請求書送付先</div>
+            <div class="kv">
+              <div><b>同一</b> {{ "はい" if billing.get("same_as_applicant") else "いいえ" }}</div>
+              <div><b>氏名</b> {{ billing.get("name","") }}</div>
+              <div><b>続柄</b> {{ billing.get("relation","") }}</div>
+              <div><b>郵便番号</b> {{ billing.get("zip","") }}</div>
+              <div><b>住所</b> {{ billing.get("address","") }}</div>
+              <div><b>電話</b> {{ billing.get("tel","") }}</div>
+            </div>
+          </div>
+
+          <div class="personal-box">
+            <div class="personal-h"><i class="fas fa-pills"></i> 薬局</div>
+            <div class="kv">
+              <div><b>薬局名</b> {{ pharmacy.get("name","") }}</div>
+              <div><b>郵便番号</b> {{ pharmacy.get("zip","") }}</div>
+              <div><b>住所</b> {{ pharmacy.get("address","") }}</div>
+              <div><b>電話</b> {{ pharmacy.get("tel","") }}</div>
+              <div><b>FAX</b> {{ pharmacy.get("fax","") }}</div>
+            </div>
+          </div>
+
+          <div class="personal-box images-box">
+            <div class="personal-h"><i class="fas fa-image"></i> 添付画像</div>
+
+            {% if personal_images and (personal_images|length > 0) %}
+            <div style="margin-bottom:10px;">
+    <button type="button" class="modal-btn" onclick="printAllImagesFromBox(this)">
+      <i class="fas fa-print"></i> 添付画像をまとめて印刷
+    </button>
+  </div>
+              <div class="thumbs">
+              {% for src in personal_images %}
+  {% set filename = src.split('/')[-1] %}
+  {% set img_url = url_for('uploaded_file', filename=filename) %}
+
+  <img
+    src="{{ img_url }}"
+    class="thumb"
+    alt="添付画像"
+    onclick="openModal('{{ img_url }}')"
+  >
+{% endfor %}
+
+
+              </div>
+            {% else %}
+              <div style="font-weight:900; color:rgba(0,0,0,.55);">なし</div>
+            {% endif %}
+          </div>
+
+        </div>
+
+        {% if personal_remarks and personal_remarks|trim %}
+          <div class="remarks-wrap" style="margin-top:12px;">
+            <div class="remarks-title"><i class="fas fa-pen"></i> 備考</div>
+            <div class="remarks-body">{{ personal_remarks }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+    {# ============================
+       ✅ 施設申し込み（今まで通り）
+       ============================ #}
+    {% else %}
+
+    <button type="button" class="modal-btn" style="margin: 0 0 12px 0;"
+        onclick="printAllImagesFromSelector('.patient-table .col-img img.thumb')">
+  <i class="fas fa-print"></i> 添付画像をまとめて印刷
+</button>
+
+      <div class="table-wrap">
+        <table class="patient-table">
+          <thead>
+            <tr>
+              <th class="col-name">氏名</th>
+              <th class="col-gender">性別</th>
+              <th class="col-birth">生年月日</th>
+              <th class="col-part">部位</th>
+              <th class="col-sym">症状</th>
+              <th class="col-notes">自由記載</th>
+              <th class="col-img">画像</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for p in patients_view %}
+            <tr>
+              <td class="col-name">
+                <div class="name-main">{{ p.name }}</div>
+                <div class="name-sub">{{ p.kana }}</div>
+              </td>
+
+              <td class="col-gender">{{ p.gender }}</td>
+
+              <td class="col-birth">
+                <div>{{ p.birthDate }}</div>
+                <div class="age-sub">{{ p.age }}</div>
+              </td>
+
+              <td class="col-part">{{ p.part }}</td>
+
+              <td class="col-sym" style="white-space:pre-wrap;">{{ p.symptom }}</td>
+
+              <td class="col-notes" style="white-space:pre-wrap;">{{ p.notes }}</td>
+
+              <td class="col-img">
+                {% if p.images_srcs and (p.images_srcs|length > 0) %}
+                  <div class="thumbs">
+                   {% for src in p.images_srcs %}
+  {% set filename = src.split('/')[-1] %}
+  {% set img_url = url_for('uploaded_file', filename=filename) %}
+
+  <img
+    src="{{ img_url }}"
+    class="thumb"
+    alt="添付画像"
+    onclick="openModal('{{ img_url }}')"
+  >
+{% endfor %}
+
+                  </div>
+                {% else %}
+                  なし
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+
+            {% if patients_view|length == 0 %}
+            <tr>
+              <td colspan="7" style="text-align:center; padding:18px; font-weight:900; color:rgba(0,0,0,.55);">
+                データがありません（送信データを確認してください）
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if facility_remarks and facility_remarks|trim %}
+        <div class="remarks-wrap">
+          <div class="remarks-title"><i class="fas fa-pen"></i> 備考</div>
+          <div class="remarks-body">{{ facility_remarks }}</div>
+        </div>
+      {% endif %}
+
+    {% endif %}
+
+  </div>
+</main>
+
+<!-- 画像モーダル -->
+<div id="imageModal" class="image-modal" onclick="closeModal()">
+  <div class="image-modal-inner" onclick="event.stopPropagation()">
+    <img id="modalImg" alt="画像プレビュー">
+
+    <div class="modal-actions">
+      <button type="button" class="modal-btn" onclick="printModalImage()">
+        <i class="fas fa-print"></i> この画像を印刷
+      </button>
+      <button type="button" class="modal-btn" onclick="closeModal()">
+        <i class="fas fa-times"></i> 閉じる
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(src){
+    document.getElementById("modalImg").src = src;
+    document.getElementById("imageModal").style.display = "flex";
+  }
+  function closeModal(){
+    document.getElementById("imageModal").style.display = "none";
+  }
+
+  // 画像1枚だけ印刷（既存）
+  function printModalImage(){
+    const src = document.getElementById("modalImg").src;
+    if(!src) return;
+
+    const w = window.open("", "_blank", "width=900,height=700");
+    if(!w){
+      alert("ポップアップがブロックされています。");
+      return;
+    }
+
+    w.document.open();
+    w.document.write(`
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          body { margin:0; }
+          .wrap{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            height:100vh;
+          }
+          img{ max-width:100%; max-height:100%; }
+        </style>
+      </head>
+      <body>
+        <div class="wrap">
+          <img src="${src}">
+        </div>
+        <script>
+          const img = document.querySelector("img");
+          img.onload = () => { window.print(); setTimeout(()=>window.close(),300); };
+        <\/script>
+      </body>
+      </html>
+    `);
+    w.document.close();
+  }
+
+  // ============================
+  // ✅ ここから追記（まとめて印刷）
+  // ============================
+
+  // personal用（このボタンがあるbox内の画像を全部）
+  function printAllImagesFromBox(btn){
+    const box = btn.closest('.personal-box') || document;
+    const imgs = box.querySelectorAll('.thumbs img.thumb');
+    const srcs = Array.from(imgs).map(i => i.src).filter(Boolean);
+    printAllImages(srcs);
+  }
+
+  // selector指定版（facility全体など）
+  function printAllImagesFromSelector(selector){
+    const imgs = document.querySelectorAll(selector);
+    const srcs = Array.from(imgs).map(i => i.src).filter(Boolean);
+    printAllImages(srcs);
+  }
+
+  function printAllImages(srcs){
+    if(srcs.length === 0){
+      alert("印刷する画像がありません");
+      return;
+    }
+
+    const w = window.open("", "_blank", "width=1000,height=800");
+    if(!w){
+      alert("ポップアップがブロックされています。");
+      return;
+    }
+
+    const pages = srcs.map((src,i)=>`
+      <div class="page">
+        <div class="num">${i+1} / ${srcs.length}</div>
+        <img src="${src}">
+      </div>
+    `).join("");
+
+    w.document.open();
+    w.document.write(`
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          body { margin:0; background:#fff; }
+          .page{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            height:100vh;
+            page-break-after: always;
+          }
+          .num{ font-weight:800; margin-bottom:8px; }
+          img{ max-width:100%; max-height:92%; object-fit:contain; }
+        </style>
+      </head>
+      <body>
+        ${pages}
+        <script>
+          const imgs = Array.from(document.images);
+          let loaded = 0;
+          const done = () => setTimeout(()=>{ window.print(); window.close(); },200);
+
+          imgs.forEach(img=>{
+            if(img.complete){
+              if(++loaded === imgs.length) done();
+            }else{
+              img.onload = img.onerror = ()=>{
+                if(++loaded === imgs.length) done();
+              };
+            }
+          });
+        <\/script>
+      </body>
+      </html>
+    `);
+    w.document.close();
+  }
+</script>
+
+
+</body>
+</html>

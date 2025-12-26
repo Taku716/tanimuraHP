@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>往診のご案内 | 谷村皮フ科</title>
+
+  <!-- CSS（Flaskのstaticから配信） -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- AOS アニメーション用 CSS（CDN） -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+  <!-- Font Awesome（CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- ★ 右上「医院側ログイン」用（既存CSSを壊さない最小追加） -->
+  <style>
+    .top-right-login {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 9999;
+    }
+    .top-right-login a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+      color: #1f2a37;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .top-right-login a:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.13);
+    }
+    .top-right-login i { font-size: 15px; }
+  </style>
+</head>
+
+<body>
+  <!-- ★ 右上：医院側ログイン（管理者用） -->
+  <div class="top-right-login" data-aos="fade-left">
+    <!-- 管理者ログインは pages.py に /admin/login があるので直書きでOK -->
+    <a href="/admin/login" aria-label="医院側ログインへ">
+      <i class="fas fa-user-shield"></i>
+      医院側ログイン
+    </a>
+  </div>
+
+  <!-- 装飾用フローティングアイコン -->
+  <div class="floating-icons">
+    <i class="fas fa-heartbeat floating-icon" style="font-size: 2em;"></i>
+    <i class="fas fa-home floating-icon" style="font-size: 1.5em;"></i>
+    <i class="fas fa-user-md floating-icon" style="font-size: 2.5em;"></i>
+    <i class="fas fa-hand-holding-heart floating-icon" style="font-size: 2em;"></i>
+  </div>
+
+  <header>
+    <h1 data-aos="fade-down">
+      <i class="fas fa-home"></i>往診のご案内
+    </h1>
+    <p data-aos="fade-down" data-aos-delay="200">
+      ご自宅や施設で安心して診察が受けられます
+    </p>
+  </header>
+
+  <div class="reservation-button-container" data-aos="fade-up">
+    <!-- ✅ BuildError回避：Blueprint配下の endpoints は pages.xxx を使う -->
+    <a href="{{ url_for('pages.select') }}" class="reservation-button">
+      <i class="fas fa-calendar-plus"></i>
+      ネット往診予約
+      <span class="button-subtitle">24時間受付中</span>
+    </a>
+  </div>
+
+  <main>
+    <!-- 往診とは -->
+    <section class="hero-section" data-aos="fade-up">
+      <h2>
+        <i class="fas fa-info-circle"></i>
+        往診とは？
+      </h2>
+      <p>
+        <strong>往診（おうしん）</strong>とは、通院がむずかしい方のご自宅や施設へ、
+        医師が直接うかがって診察や治療を行う医療サービスです。<br />
+        当院では、皮膚のかゆみ・湿疹・けが・やけど・水虫・褥瘡（じょくそう：床ずれ）など、
+        さまざまな皮膚のトラブルに対応しています。<br />
+        ご自宅で療養されている方はもちろん、介護施設や高齢者住宅などにお住まいの方にも対応しています。<br />
+        通院がむずかしい方でも、ご自宅や施設で安心して医師の診察を受けていただけます。
+      </p>
+    </section>
+
+    <!-- 対象地域 -->
+    <section class="location-section" data-aos="fade-up">
+      <h2>
+        <i class="fas fa-map-marker-alt"></i>
+        対象地域
+      </h2>
+      <p>
+        対応地域は、<strong>当院（寝屋川市）から16km圏内</strong>です。
+      </p>
+
+      <button class="area-toggle-btn" onclick="toggleAreaList()">
+        <i class="fas fa-map-marked-alt"></i>
+        対象地域一覧を見る
+        <i class="fas fa-chevron-down toggle-icon"></i>
+      </button>
+
+      <div class="area-list-container" id="areaListContainer">
+        <p class="area-subtitle">主に以下の市にお住まいの方が対象となります：</p>
+        <ul class="area-list">
+          <li>寝屋川市</li>
+          <li>枚方市</li>
+          <li>交野市</li>
+          <li>四條畷市</li>
+          <li>門真市</li>
+          <li>守口市</li>
+          <li>高槻市（16km範囲内に限る）</li>
+        </ul>
+        <p class="area-note"><i class="fas fa-exclamation-triangle"></i> その他の地域についてもご相談ください。</p>
+      </div>
+    </section>
+
+    <!-- 訪問日・時間 -->
+    <section data-aos="fade-up">
+      <h2>
+        <i class="fas fa-calendar-alt"></i>
+        訪問日・時間
+      </h2>
+
+      <div class="doctor-legend">
+        <div class="legend-item">
+          <span class="doctor-color tanimura"></span>
+          <span>谷村</span>
+        </div>
+        <div class="legend-item">
+          <span class="doctor-color ito"></span>
+          <span>伊藤</span>
+        </div>
+        <div class="legend-item">
+          <span class="doctor-color matsuda"></span>
+          <span>松田</span>
+        </div>
+      </div>
+
+      <div class="schedule-calendar">
+        <!-- ヘッダー行 -->
+        <div class="calendar-header">
+          <div class="time-header">時間</div>
+          <div class="day-header">月</div>
+          <div class="day-header">火</div>
+          <div class="day-header">水</div>
+          <div class="day-header">木</div>
+          <div class="day-header">金</div>
+        </div>
+
+        <!-- 午前診療行 -->
+        <div class="calendar-row">
+          <div class="time-cell">
+            <div class="time-label">午前往診</div>
+            <div class="time-range">9:00～12:00</div>
+          </div>
+          <div class="schedule-cell"></div>
+          <div class="schedule-cell">
+            <span class="doctor-tag tanimura">谷村</span>
+            <span class="doctor-tag matsuda">松田</span>
+          </div>
+          <div class="schedule-cell"></div>
+          <div class="schedule-cell"></div>
+          <div class="schedule-cell">
+            <span class="doctor-tag ito">伊藤</span>
+          </div>
+        </div>
+
+        <!-- 午後診療行 -->
+        <div class="calendar-row">
+          <div class="time-cell">
+            <div class="time-label">午後往診</div>
+            <div class="time-range">13:00～16:00</div>
+          </div>
+          <div class="schedule-cell">
+            <span class="doctor-tag tanimura">谷村</span>
+            <span class="doctor-tag ito">伊藤</span>
+          </div>
+          <div class="schedule-cell">
+            <span class="doctor-tag tanimura">谷村</span>
+            <span class="doctor-tag matsuda">松田</span>
+          </div>
+          <div class="schedule-cell">
+            <span class="doctor-tag matsuda">松田</span>
+          </div>
+          <div class="schedule-cell"></div>
+          <div class="schedule-cell">
+            <span class="doctor-tag tanimura">谷村</span>
+            <span class="doctor-tag ito">伊藤</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 検査・処置 -->
+    <section data-aos="fade-right">
+      <h2>
+        <i class="fas fa-stethoscope"></i>
+        できる検査・処置
+      </h2>
+      <p>血液検査、超音波検査、真菌検査、褥瘡処置、爪切り など</p>
+    </section>
+
+    <!-- 地域連携 -->
+    <section data-aos="fade-left">
+      <h2>
+        <i class="fas fa-handshake"></i>
+        地域連携について
+      </h2>
+      <p>介護士やケアマネージャー、訪問看護との連携を大切にしています。</p>
+    </section>
+
+    <!-- 薬・支払い -->
+    <section data-aos="fade-up">
+      <h2>
+        <i class="fas fa-pills"></i>
+        お薬とお支払い
+      </h2>
+      <p>お薬は原則、院外処方です。お支払いについてはご相談ください。</p>
+    </section>
+
+    <!-- お問い合わせ -->
+    <section class="contact-section" data-aos="zoom-in">
+      <h2>
+        <i class="fas fa-phone"></i>
+        お問い合わせ
+      </h2>
+
+      <div class="contact-info">
+        <a href="tel:090-8143-5372" class="contact-card phone-link">
+          <i class="fas fa-ambulance"></i>
+          <h3>往診専用</h3>
+          <div class="contact-number">090-8143-5372</div>
+          <div class="call-action">
+            <i class="fas fa-phone"></i> タップして発信
+          </div>
+        </a>
+
+        <a href="tel:050-1722-9670" class="contact-card phone-link">
+          <i class="fas fa-user-tie"></i>
+          <h3>経理担当：塩瀬</h3>
+          <div class="contact-number">050-1722-9670</div>
+          <div class="call-action">
+            <i class="fas fa-phone"></i> タップして発信
+          </div>
+        </a>
+      </div>
+
+      <div style="margin-top: 2em; padding-top: 2em; border-top: 1px solid rgba(0,0,0,0.1);">
+        <p><i class="fas fa-hospital"></i> <strong>谷村皮フ科</strong></p>
+        <p><i class="fas fa-map-pin"></i> 〒572-0084 寝屋川市香里南之町20-8</p>
+        <p><i class="fas fa-phone"></i> TEL：072-832-0333</p>
+        <p><i class="fas fa-fax"></i> FAX：072-833-1293</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-copyright"></i> 谷村皮フ科 - 安心の往診医療サービス</p>
+  </footer>
+
+  <!-- AOS JS（CDN） -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // 対象地域の表示/非表示切り替え
+    function toggleAreaList() {
+      const container = document.getElementById('areaListContainer');
+      const button = document.querySelector('.area-toggle-btn');
+      if (container.classList.contains('active')) {
+        container.classList.remove('active');
+        button.innerHTML = '<i class="fas fa-map-marked-alt"></i> 対象地域一覧を見る <i class="fas fa-chevron-down toggle-icon"></i>';
+      } else {
+        container.classList.add('active');
+        button.innerHTML = '<i class="fas fa-map-marked-alt"></i> 対象地域一覧を閉じる <i class="fas fa-chevron-up toggle-icon"></i>';
+      }
+    }
+  </script>
+</body>
+</html>

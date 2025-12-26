@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>施設ログイン | 谷村皮フ科</title>
+
+  <!-- CSS（Flaskのstaticから配信） -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- AOS アニメーション用 CSS（CDN） -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+  <!-- Font Awesome（CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    .remember-checkbox-label {
+      display:flex;
+      align-items:center;
+      gap:0.8em;
+      cursor:pointer;
+      font-weight:500;
+    }
+    .remember-checkbox-label input[type="checkbox"] { display:none; }
+    .checkbox-custom {
+      width:20px;
+      height:20px;
+      border:2px solid #9C27B0;
+      border-radius:4px;
+      position:relative;
+      background:#fff;
+      transition:.3s;
+    }
+    .remember-checkbox-label input[type="checkbox"]:checked + .checkbox-custom {
+      background:#9C27B0;
+      border-color:#9C27B0;
+    }
+    .remember-checkbox-label input[type="checkbox"]:checked + .checkbox-custom::after {
+      content:'\f00c';
+      font-family:'Font Awesome 6 Free';
+      font-weight:900;
+      color:#fff;
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%, -50%);
+      font-size:.75em;
+    }
+    .error { color:#d32f2f; margin-top:.5rem; }
+    .success { color:#2e7d32; margin-top:.5rem; }
+    .visually-hidden {
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      border:0;
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <header class="auth-header">
+    <h1 data-aos="fade-down">
+      <i class="fas fa-sign-in-alt"></i> 施設ログイン
+    </h1>
+    <p data-aos="fade-down" data-aos-delay="200">
+      施設アカウントでログインして往診申し込みを行ってください
+    </p>
+    <!-- 戻る：認証入口へ -->
+    <a href="{{ url_for('pages.facility_auth') }}" class="back-button">
+      <i class="fas fa-arrow-left"></i> 戻る
+    </a>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-container" data-aos="fade-up">
+      <div class="auth-toggle">
+        <p><i class="fas fa-info-circle"></i> まだアカウントをお持ちでない方は</p>
+        <a href="{{ url_for('pages.facility_register') }}">こちらから新規登録</a>
+      </div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <section class="form-section">
+          <h2><i class="fas fa-key"></i> ログイン情報</h2>
+
+          <div class="form-group">
+            <label for="email">ID <span class="required">*</span></label>
+            <input type="email" id="email" name="email" required
+                   placeholder="facility@example.com" autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label for="password">パスワード <span class="required">*</span></label>
+            <input type="password" id="password" name="password" required
+                   placeholder="パスワードを入力" autocomplete="current-password" />
+          </div>
+
+          <div class="form-group">
+            <label class="remember-checkbox-label">
+              <input type="checkbox" id="remember-me" name="remember-me" />
+              <span class="checkbox-custom"></span>
+              ログイン状態を保持する
+            </label>
+          </div>
+
+          <p id="msg" class="error" role="alert" aria-live="polite"></p>
+        </section>
+
+        <!-- デモ用アカウント（seed済み） -->
+        <section class="form-section"
+                 style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+                        padding: 1.2em; border-radius: 12px; border: 2px solid #2196F3;">
+          <h3 style="color:#1976D2; margin-bottom:.8em; text-align:center;">
+            <i class="fas fa-vial"></i> テスト用アカウント
+          </h3>
+          <div style="display:grid;
+                      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                      gap: .8em;">
+            <div style="background:#fff; padding: .9em;
+                        border-radius:8px;
+                        box-shadow:0 2px 8px rgba(0,0,0,.06);">
+              <p style="margin:.2em 0; font-size:.9em;"><strong>メール:</strong> demo@example.com</p>
+              <p style="margin:.2em 0; font-size:.9em;"><strong>パスワード:</strong> pass1234</p>
+              <button type="button" id="quickDemo"
+                      style="margin-top:.6em; background:#4CAF50; color:#fff;
+                             border:none; padding:.5em 1.1em; border-radius:20px;
+                             font-size:.85em; cursor:pointer;">
+                <i class="fas fa-bolt"></i> デモでログイン
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button type="submit" class="submit-button" id="submitBtn">
+            <i class="fas fa-sign-in-alt"></i> ログイン
+          </button>
+          
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-copyright"></i> 谷村皮フ科 - 安心の往診医療サービス</p>
+  </footer>
+
+  <!-- AOS アニメーション用 JS（CDN） -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // デモボタン：デモ用アカウントで即ログイン
+    document.getElementById('quickDemo').addEventListener('click', () => {
+      document.getElementById('email').value = 'demo@example.com';
+      document.getElementById('password').value = 'pass1234';
+      document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+    });
+
+    // フォーム送信 -> /auth/login にPOST
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        msg.textContent = 'メールアドレスとパスワードを入力してください。';
+        return;
+      }
+
+      // UIロック
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 処理中…';
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include', // Cookieでセッション維持
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || 'login_failed');
+        }
+
+        // 成功 → 施設ページへ
+        window.location.href = "{{ url_for('pages.facility') }}";
+      } catch (err) {
+        console.error(err);
+        msg.textContent = 'ログインに失敗しました。メール/パスワードをご確認ください。';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    });
+
+    // 既にログイン済みか軽くチェック（任意機能）
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/auth/me', { credentials: 'include' });
+        const data = await res.json().catch(() => ({}));
+        // /auth/me は {ok: True, authenticated: True, ...} を返す想定
+        if (data && data.ok && data.authenticated) {
+          // すでにログイン中の場合、自動で施設ページへ飛ばしたければ下を有効化
+          // window.location.href = "{{ url_for('pages.facility') }}";
+        }
+      } catch (_) {
+        // 失敗しても特に何もしない（未ログイン扱い）
+      }
+    });
+  </script>
+</body>
+</html>

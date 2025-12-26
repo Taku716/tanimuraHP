@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>施設専用ページ | 谷村皮フ科</title>
+
+  <!-- CSS（Flaskのstaticから配信） -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- AOS アニメーション用 CSS（CDN） -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+  <!-- Font Awesome（CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* ダッシュボード専用スタイル（ページ固有の追加分） */
+    .dashboard-page { background: linear-gradient(135deg, #E8F5E8 0%, #F3E5F5 100%); min-height: 100vh; }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+      padding: 2em 1em;
+      text-align: center;
+      position: relative;
+    }
+    .dashboard-header h1 { font-size: 2.2em; color: white; margin-bottom: 0.5em; font-weight: 700; }
+    .dashboard-header p { font-size: 1.1em; color: white; opacity: 0.95; font-weight: 300; }
+
+    .dashboard-main { max-width: 1200px; margin: 2em auto; padding: 0 1em; }
+
+    /* 上部ログインバー */
+    .login-status {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:.6em 1.4em;
+      background:#fff;
+      box-shadow:0 2px 8px rgba(0,0,0,.1);
+      position:sticky;
+      top:0;
+      z-index:5;
+    }
+    .login-info { display:flex; align-items:center; gap:.6em; font-size:.9em; }
+    .login-info i { color:#4CAF50; font-size:1.4em; }
+    .logout-btn {
+      border:none; background:#f44336; color:#fff;
+      padding:.4em 1.2em; border-radius:16px; cursor:pointer;
+      font-size:.85em; display:flex; align-items:center; gap:.3em;
+    }
+
+    /* 情報カード */
+    .info-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2em; margin-bottom: 2em; }
+    .info-card { background: white; border-radius: 15px; padding: 2em; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+    .info-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+    .info-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 2px solid #f0f0f0; }
+    .info-card-header h3 { color: #4CAF50; font-size: 1.3em; display: flex; align-items: center; gap: 0.5em; margin: 0; }
+    .edit-btn { background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%); color: white; border: none; padding: 0.6em 1.2em; border-radius: 20px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(33,150,243,0.3); }
+    .edit-btn:hover { background: linear-gradient(135deg, #1976D2 0%, #2196F3 100%); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(33,150,243,0.4); }
+    .info-item { margin-bottom: 1em; display: flex; align-items: flex-start; gap: 1em; }
+    .info-label { font-weight: 600; color: #555; min-width: 100px; flex-shrink: 0; }
+    .info-value { color: #333; flex: 1; }
+    .info-empty { color: #999; font-style: italic; }
+
+    /* モーダル */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); animation: fadeIn 0.3s ease; }
+    .modal.active { display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: white; border-radius: 15px; padding: 2em; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; animation: slideDown 0.3s ease; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+    @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 2px solid #f0f0f0; }
+    .modal-header h3 { color: #4CAF50; font-size: 1.4em; margin: 0; }
+    .modal-close { background: #f44336; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 1.2em; transition: all 0.3s ease; }
+    .modal-close:hover { background: #d32f2f; transform: rotate(90deg); }
+
+    .modal-actions { display: flex; gap: 1em; justify-content: flex-end; margin-top: 2em; padding-top: 1em; border-top: 2px solid #f0f0f0; }
+    .modal-save-btn { background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%); color: white; border: none; padding: 0.8em 2em; border-radius: 25px; cursor: pointer; font-size: 1em; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(76,175,80,0.3); }
+    .modal-save-btn:hover { background: linear-gradient(135deg, #388E3C 0%, #4CAF50 100%); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(76,175,80,0.4); }
+    .modal-cancel-btn { background: #e0e0e0; color: #555; border: none; padding: 0.8em 2em; border-radius: 25px; cursor: pointer; font-size: 1em; font-weight: 600; transition: all 0.3s ease; }
+    .modal-cancel-btn:hover { background: #d0d0d0; }
+
+    /* アクションボタンエリア */
+    .action-section { background: white; border-radius: 15px; padding: 2em; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 2em; }
+    .action-section h3 { color: #4CAF50; font-size: 1.3em; margin-bottom: 1.5em; display: flex; align-items: center; gap: 0.5em; }
+    .action-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5em; }
+    .action-button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; padding: 1.5em; border-radius: 15px; display: flex; flex-direction: column; align-items: center; gap: 0.8em; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2); border: none; cursor: pointer; font-size: 1em; }
+    .action-button:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .action-button.primary { background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%); }
+    .action-button.secondary { background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%); }
+    .action-button i { font-size: 2em; }
+    .action-button span { font-weight: 600; font-size: 1.1em; }
+
+    /* 患者履歴まわり */
+    .patient-history-section { background:#fff; border-radius:15px; padding:2em; box-shadow:0 4px 20px rgba(0,0,0,.1); }
+    .patient-history-list { display:flex; flex-direction:column; gap:1em; }
+    .patient-history-card { border-radius:12px; border:1px solid #eee; padding:1em; display:flex; align-items:flex-start; gap:1em; transition:.2s; cursor:pointer; }
+    .patient-history-card.selected { border-color:#4CAF50; background:#E8F5E9; }
+    .patient-card-content { display:flex; gap:1em; width:100%; }
+    .patient-info h4 { margin:0 0 .4em; }
+    .patient-details { display:flex; flex-wrap:wrap; gap:.4em .8em; font-size:.85em; color:#555; }
+
+    /* ✅ checkbox：display:none をやめる（label/クリックが安定する） */
+    .patient-checkbox { display:flex; align-items:flex-start; margin-top:.2em; cursor:pointer; }
+    .patient-checkbox input {
+      position:absolute;
+      opacity:0;
+      width:1px;
+      height:1px;
+    }
+    .patient-checkbox .checkbox-custom {
+      width:20px;height:20px;border-radius:4px;border:2px solid #4CAF50;position:relative; flex-shrink:0;
+    }
+    .patient-history-card.selected .checkbox-custom {
+      background:#4CAF50;border-color:#4CAF50;
+    }
+    .patient-history-card.selected .checkbox-custom::after {
+      content:'\f00c';font-family:"Font Awesome 6 Free";font-weight:900;color:#fff;
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.75em;
+    }
+
+    .history-actions { display:flex; flex-wrap:wrap; gap:.8em; margin-top:1.2em; justify-content:center; }
+    .history-btn {
+      border:none;border-radius:20px;padding:.5em 1.2em;font-size:.85em;
+      display:flex;align-items:center;gap:.3em;cursor:pointer;
+    }
+    .history-btn.select-all { background:#4CAF50;color:#fff; }
+    .history-btn.clear-all { background:#e0e0e0;color:#555; }
+    .history-btn.create-list { background:#673AB7;color:#fff; }
+  </style>
+</head>
+
+<body class="dashboard-page">
+  <!-- ログイン状態ヘッダー（サーバー側の me を使用） -->
+  <div id="loginStatus" class="login-status">
+    <div class="login-info">
+      <i class="fas fa-user-circle"></i>
+      <span id="facilityNameDisplay"></span>
+      <span id="contactNameDisplay"></span>
+      <span style="color:#777;font-size:.8em;">（ログイン中: {{ me.email }}）</span>
+    </div>
+    <button id="logoutBtn" class="logout-btn">
+      <i class="fas fa-sign-out-alt"></i> ログアウト
+    </button>
+  </div>
+
+  <header class="dashboard-header">
+    <h1 data-aos="fade-down"><i class="fas fa-building"></i>施設専用ページ</h1>
+    <p data-aos="fade-down" data-aos-delay="200">登録情報の確認・編集、往診リストの作成ができます</p>
+  </header>
+
+  <main class="dashboard-main">
+    <!-- 登録情報カード -->
+    <div class="info-cards" data-aos="fade-up">
+      <!-- 施設情報カード -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h3><i class="fas fa-building"></i> 施設情報</h3>
+          <button class="edit-btn" onclick="openFacilityEditModal()"><i class="fas fa-edit"></i> 編集</button>
+        </div>
+        <div class="info-body">
+          <div class="info-item"><span class="info-label">施設名</span><span class="info-value" id="display-facility-name"></span></div>
+          <div class="info-item"><span class="info-label">郵便番号</span><span class="info-value" id="display-facility-zip"></span></div>
+          <div class="info-item"><span class="info-label">住所</span><span class="info-value" id="display-facility-address"></span></div>
+          <div class="info-item"><span class="info-label">電話番号</span><span class="info-value" id="display-facility-tel"></span></div>
+          <div class="info-item"><span class="info-label">FAX</span><span class="info-value" id="display-facility-fax"></span></div>
+          <div class="info-item"><span class="info-label">担当者</span><span class="info-value" id="display-contact-name"></span></div>
+        </div>
+      </div>
+
+      <!-- 薬局情報カード -->
+      <div class="info-card">
+        <div class="info-card-header">
+          <h3><i class="fas fa-pills"></i> 薬局情報</h3>
+          <button class="edit-btn" onclick="openPharmacyEditModal()"><i class="fas fa-edit"></i> 編集</button>
+        </div>
+        <div class="info-body">
+          <div class="info-item"><span class="info-label">薬局名</span><span class="info-value" id="display-pharmacy-name"></span></div>
+          <div class="info-item"><span class="info-label">郵便番号</span><span class="info-value" id="display-pharmacy-zip"></span></div>
+          <div class="info-item"><span class="info-label">住所</span><span class="info-value" id="display-pharmacy-address"></span></div>
+          <div class="info-item"><span class="info-label">電話番号</span><span class="info-value" id="display-pharmacy-tel"></span></div>
+          <div class="info-item"><span class="info-label">FAX</span><span class="info-value" id="display-pharmacy-fax"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- アクションセクション -->
+    <div class="action-section" data-aos="fade-up" data-aos-delay="200">
+      <h3><i class="fas fa-tasks"></i> 往診申し込み</h3>
+      <div class="action-buttons">
+        <!-- 往診リスト作成ページへ -->
+        <a href="{{ url_for('pages.visit_list') }}" class="action-button primary">
+          <i class="fas fa-list-alt"></i>
+          <span>往診リストを作成</span>
+        </a>
+        <button onclick="togglePatientHistory()" class="action-button secondary" id="historyToggleBtn" type="button">
+          <i class="fas fa-history"></i>
+          <span>患者履歴を表示</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 患者履歴セクション -->
+    <div id="patientHistorySection" class="patient-history-section" style="display: none;" data-aos="fade-up">
+      <h3><i class="fas fa-history"></i> 患者履歴</h3>
+      <div class="patient-history-container">
+        <div id="patientHistoryList" class="patient-history-list"></div>
+        <div class="history-actions">
+          <button type="button" onclick="selectAllPatients()" class="history-btn select-all"><i class="fas fa-check-double"></i> 全て選択</button>
+          <button type="button" onclick="clearSelection()" class="history-btn clear-all"><i class="fas fa-times"></i> 選択解除</button>
+          <button type="button" onclick="createListFromHistory()" class="history-btn create-list"><i class="fas fa-list"></i> 選択した患者で往診リスト作成</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 施設情報編集モーダル -->
+  <div id="facilityEditModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-building"></i> 施設情報の編集</h3>
+        <button class="modal-close" onclick="closeFacilityEditModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="facilityEditForm" autocomplete="off">
+        <div class="form-group"><label for="edit-facility-name">施設名 <span class="required">*</span></label><input type="text" id="edit-facility-name" required></div>
+        <div class="form-group"><label for="edit-facility-zip">郵便番号 <span class="required">*</span></label><input type="text" id="edit-facility-zip" required placeholder="000-0000" maxlength="8" class="zip-input"></div>
+        <div class="form-group"><label for="edit-facility-address">住所 <span class="required">*</span></label><input type="text" id="edit-facility-address" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="edit-facility-tel">電話番号 <span class="required">*</span></label><input type="tel" id="edit-facility-tel" required></div>
+          <div class="form-group"><label for="edit-facility-fax">FAX</label><input type="tel" id="edit-facility-fax"></div>
+        </div>
+        <div class="form-group"><label for="edit-contact-name">担当者名</label><input type="text" id="edit-contact-name"></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel-btn" onclick="closeFacilityEditModal()">キャンセル</button>
+          <button type="submit" class="modal-save-btn"><i class="fas fa-save"></i> 保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 薬局情報編集モーダル -->
+  <div id="pharmacyEditModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-pills"></i> 薬局情報の編集</h3>
+        <button class="modal-close" onclick="closePharmacyEditModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="pharmacyEditForm" autocomplete="off">
+        <div class="form-group"><label for="edit-pharmacy-name">薬局名</label><input type="text" id="edit-pharmacy-name"></div>
+        <div class="form-group"><label for="edit-pharmacy-zip">郵便番号</label><input type="text" id="edit-pharmacy-zip" placeholder="000-0000" maxlength="8" class="zip-input"></div>
+        <div class="form-group"><label for="edit-pharmacy-address">住所</label><input type="text" id="edit-pharmacy-address"></div>
+        <div class="form-row">
+          <div class="form-group"><label for="edit-pharmacy-tel">電話番号</label><input type="tel" id="edit-pharmacy-tel"></div>
+          <div class="form-group"><label for="edit-pharmacy-fax">FAX</label><input type="tel" id="edit-pharmacy-fax"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel-btn" onclick="closePharmacyEditModal()">キャンセル</button>
+          <button type="submit" class="modal-save-btn"><i class="fas fa-save"></i> 保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p><i class="fas fa-copyright"></i> 谷村皮フ科 - 安心の往診医療サービス</p>
+  </footer>
+
+  <!-- AOS アニメーション用 JS（CDN） -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // -----------------------------
+    // フロント側データ管理
+    // -----------------------------
+    const CURRENT_EMAIL = "{{ me.email }}";
+    const STORAGE_KEY = "facilityProfile:" + CURRENT_EMAIL;
+
+    let facilityData = {
+      facilityName: "",
+      facilityZip: "",
+      facilityAddress: "",
+      facilityTel: "",
+      facilityFax: "",
+      contactName: "",
+      pharmacyName: "",
+      pharmacyZip: "",
+      pharmacyAddress: "",
+      pharmacyTel: "",
+      pharmacyFax: "",
+      patients: []   // ★ 患者履歴
+    };
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      loadFacilityData();
+      applyVisitListFromQuery();   // ★ visit-list から戻ってきた患者を履歴に取り込む
+
+      // ✅おすすめ：DB由来の施設名（/auth/me）で同期してズレを減らす
+      await syncFacilityNameFromAuthMe();
+
+      updateHeader();
+      displayFacilityInfo();
+      displayPharmacyInfo();
+      setupZipCodeInputs();
+    });
+
+    function loadFacilityData() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          facilityData = Object.assign(facilityData, JSON.parse(stored));
+        } catch (_) {}
+      }
+    }
+
+    function saveFacilityData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(facilityData));
+    }
+
+    // ✅ /auth/me の施設名を localStorage側に同期（表示と整合性を取る）
+    async function syncFacilityNameFromAuthMe() {
+      try {
+        const res = await fetch("/auth/me", { credentials: "same-origin" });
+        if (!res.ok) return;
+        const json = await res.json().catch(() => ({}));
+        const name = (json.facility_name || "").toString().trim();
+        if (!name) return;
+
+        if (facilityData.facilityName !== name) {
+          facilityData.facilityName = name;
+          saveFacilityData();
+        }
+      } catch (e) {
+        console.error("auth/me 同期失敗:", e);
+      }
+    }
+
+    function updateHeader() {
+      document.getElementById("facilityNameDisplay").textContent =
+        facilityData.facilityName || "施設名未登録";
+      document.getElementById("contactNameDisplay").textContent =
+        facilityData.contactName ? `担当者: ${facilityData.contactName}` : "";
+    }
+
+    function setText(id, value, allowEmptyLabel=false) {
+      const el = document.getElementById(id);
+      el.textContent = value || (allowEmptyLabel ? "未設定" : "");
+      el.className = value ? "info-value" : "info-value info-empty";
+    }
+
+    function displayFacilityInfo() {
+      setText("display-facility-name", facilityData.facilityName);
+      setText("display-facility-zip", facilityData.facilityZip, true);
+      setText("display-facility-address", facilityData.facilityAddress, true);
+      setText("display-facility-tel", facilityData.facilityTel, true);
+      setText("display-facility-fax", facilityData.facilityFax, true);
+      setText("display-contact-name", facilityData.contactName, true);
+    }
+
+    function displayPharmacyInfo() {
+      setText("display-pharmacy-name", facilityData.pharmacyName, true);
+      setText("display-pharmacy-zip", facilityData.pharmacyZip, true);
+      setText("display-pharmacy-address", facilityData.pharmacyAddress, true);
+      setText("display-pharmacy-tel", facilityData.pharmacyTel, true);
+      setText("display-pharmacy-fax", facilityData.pharmacyFax, true);
+    }
+
+    // ----------------- 編集モーダル -----------------
+    function openFacilityEditModal() {
+      document.getElementById("edit-facility-name").value = facilityData.facilityName || "";
+      document.getElementById("edit-facility-zip").value = facilityData.facilityZip || "";
+      document.getElementById("edit-facility-address").value = facilityData.facilityAddress || "";
+      document.getElementById("edit-facility-tel").value = facilityData.facilityTel || "";
+      document.getElementById("edit-facility-fax").value = facilityData.facilityFax || "";
+      document.getElementById("edit-contact-name").value = facilityData.contactName || "";
+      document.getElementById("facilityEditModal").classList.add("active");
+    }
+    function closeFacilityEditModal() {
+      document.getElementById("facilityEditModal").classList.remove("active");
+    }
+
+    function openPharmacyEditModal() {
+      document.getElementById("edit-pharmacy-name").value = facilityData.pharmacyName || "";
+      document.getElementById("edit-pharmacy-zip").value = facilityData.pharmacyZip || "";
+      document.getElementById("edit-pharmacy-address").value = facilityData.pharmacyAddress || "";
+      document.getElementById("edit-pharmacy-tel").value = facilityData.pharmacyTel || "";
+      document.getElementById("edit-pharmacy-fax").value = facilityData.pharmacyFax || "";
+      document.getElementById("pharmacyEditModal").classList.add("active");
+    }
+    function closePharmacyEditModal() {
+      document.getElementById("pharmacyEditModal").classList.remove("active");
+    }
+
+    document.getElementById("facilityEditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      facilityData.facilityName = document.getElementById("edit-facility-name").value.trim();
+      facilityData.facilityZip = document.getElementById("edit-facility-zip").value.trim();
+      facilityData.facilityAddress = document.getElementById("edit-facility-address").value.trim();
+      facilityData.facilityTel = document.getElementById("edit-facility-tel").value.trim();
+      facilityData.facilityFax = document.getElementById("edit-facility-fax").value.trim();
+      facilityData.contactName = document.getElementById("edit-contact-name").value.trim();
+      saveFacilityData();
+      displayFacilityInfo();
+      updateHeader();
+      closeFacilityEditModal();
+      alert("施設情報を更新しました。");
+    });
+
+    document.getElementById("pharmacyEditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      facilityData.pharmacyName = document.getElementById("edit-pharmacy-name").value.trim();
+      facilityData.pharmacyZip = document.getElementById("edit-pharmacy-zip").value.trim();
+      facilityData.pharmacyAddress = document.getElementById("edit-pharmacy-address").value.trim();
+      facilityData.pharmacyTel = document.getElementById("edit-pharmacy-tel").value.trim();
+      facilityData.pharmacyFax = document.getElementById("edit-pharmacy-fax").value.trim();
+      saveFacilityData();
+      displayPharmacyInfo();
+      closePharmacyEditModal();
+      alert("薬局情報を更新しました。");
+    });
+
+    // ----------------- 郵便番号 → 住所 -----------------
+    function setupZipCodeInputs() {
+      setupZipCodeInput("edit-facility-zip", "edit-facility-address");
+      setupZipCodeInput("edit-pharmacy-zip", "edit-pharmacy-address");
+    }
+
+    function setupZipCodeInput(zipInputId, addressInputId) {
+      const zipInput = document.getElementById(zipInputId);
+      const addressInput = document.getElementById(addressInputId);
+      if (!zipInput || !addressInput) return;
+
+      zipInput.addEventListener("input", (e) => {
+        let value = e.target.value.replace(/[^\d]/g, "");
+        if (value.length > 3) value = value.slice(0,3) + "-" + value.slice(3,7);
+        e.target.value = value;
+        if (value.length === 8) fetchAddress(value, addressInput);
+      });
+    }
+
+    async function fetchAddress(zipCode, addressInput) {
+      try {
+        addressInput.value = "住所を取得中...";
+        const res = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${zipCode}`);
+        const data = await res.json();
+        if (data.status === 200 && data.results && data.results.length > 0) {
+          const r = data.results[0];
+          addressInput.value = `${r.address1}${r.address2}${r.address3}`;
+        } else {
+          addressInput.value = "";
+          alert("郵便番号が見つかりませんでした。");
+        }
+      } catch (_) {
+        addressInput.value = "";
+        alert("住所の取得に失敗しました。");
+      }
+    }
+
+    // ----------------- 患者履歴 -----------------
+    function togglePatientHistory() {
+      const section = document.getElementById("patientHistorySection");
+      const btn = document.getElementById("historyToggleBtn");
+      if (section.style.display === "none") {
+        showPatientHistory();
+        section.style.display = "block";
+        btn.querySelector("span").textContent = "患者履歴を非表示";
+      } else {
+        section.style.display = "none";
+        btn.querySelector("span").textContent = "患者履歴を表示";
+      }
+    }
+
+    // ✅ 修正：label for + カードクリックで確実にチェックが入る
+    function showPatientHistory() {
+      const list = document.getElementById("patientHistoryList");
+      list.innerHTML = "";
+
+      if (!facilityData.patients || facilityData.patients.length === 0) {
+        list.innerHTML = '<p style="text-align:center;color:#999;padding:2em;">患者履歴がありません</p>';
+        return;
+      }
+
+      facilityData.patients.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "patient-history-card";
+
+        const cbId = `patient-select-${idx}`;
+
+        card.innerHTML = `
+          <div class="patient-card-content">
+            <label class="patient-checkbox" for="${cbId}">
+              <input type="checkbox" id="${cbId}" value="${idx}" class="patient-select">
+              <span class="checkbox-custom"></span>
+            </label>
+            <div class="patient-info">
+              <h4>${p.name || ""} <span class="patient-kana">(${p.kana || ""})</span></h4>
+              <div class="patient-details">
+                <span><i class="fas fa-venus-mars"></i> ${p.gender || ""}</span>
+                <span><i class="fas fa-birthday-cake"></i> ${p.birthDate || ""} ${p.age || ""}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        list.appendChild(card);
+
+        const cb = card.querySelector(".patient-select");
+
+        // カードどこ押してもトグル
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button,a")) return;
+          cb.checked = !cb.checked;
+          card.classList.toggle("selected", cb.checked);
+        });
+
+        // checkbox 自体でも見た目同期
+        cb.addEventListener("change", () => {
+          card.classList.toggle("selected", cb.checked);
+        });
+      });
+    }
+
+    function selectAllPatients() {
+      document.querySelectorAll(".patient-select").forEach(cb => {
+        cb.checked = true;
+        cb.closest(".patient-history-card").classList.add("selected");
+      });
+    }
+
+    function clearSelection() {
+      document.querySelectorAll(".patient-select").forEach(cb => {
+        cb.checked = false;
+        cb.closest(".patient-history-card").classList.remove("selected");
+      });
+    }
+
+    function createListFromHistory() {
+      const selected = Array.from(document.querySelectorAll(".patient-select:checked"));
+      if (selected.length === 0) {
+        alert("患者を選択してください。");
+        return;
+      }
+
+      // 氏名・カナ・性別・生年月日だけをコピーして、
+      // 部位・症状・自由記載・画像は空にする
+      const chosen = selected.map(cb => {
+        const idx = parseInt(cb.value, 10);
+        const src = facilityData.patients[idx] || {};
+        return {
+          name: src.name || "",
+          kana: src.kana || "",
+          gender: src.gender || "",
+          birthDate: src.birthDate || "",
+          age: src.age || "",
+          part: "",
+          symptom: "",
+          notes: "",
+          images: []
+        };
+      });
+
+      const today = new Date();
+
+      // ✅ facilityName は渡さない（visit-list 側で /auth/me から固定表示）
+      const listData = {
+        year: today.getFullYear() - 2018,
+        month: today.getMonth() + 1,
+        day: today.getDate(),
+        patients: chosen,
+        createdAt: today.toLocaleString()
+      };
+
+      const encoded = encodeURIComponent(JSON.stringify(listData));
+      window.location.href = "{{ url_for('pages.visit_list') }}" + "?prefilledList=" + encoded;
+    }
+
+    // ----------------- visit-list から戻ってきたリストを患者履歴に取り込む -----------------
+    function applyVisitListFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("visitList");
+      if (!raw) return;
+
+      try {
+        const listData = JSON.parse(decodeURIComponent(raw));
+
+        if (Array.isArray(listData.patients) && listData.patients.length > 0) {
+          if (!Array.isArray(facilityData.patients)) {
+            facilityData.patients = [];
+          }
+
+          listData.patients.forEach(p => {
+            const exists = facilityData.patients.some(
+              old => old.name === p.name && old.birthDate === p.birthDate
+            );
+            if (!exists) {
+              facilityData.patients.push(p);
+            }
+          });
+
+          saveFacilityData();
+        }
+      } catch (e) {
+        console.error("visitList パラメータの解析に失敗:", e);
+      }
+
+      // URL をきれいにしておく
+      const url = new URL(window.location.href);
+      url.searchParams.delete("visitList");
+      window.history.replaceState({}, document.title, url.toString());
+    }
+
+    // ----------------- ログアウト（サーバー側セッション終了） -----------------
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (!confirm("ログアウトしますか？")) return;
+      try {
+        const res = await fetch("/auth/logout", {
+          method: "POST",
+          credentials: "include"
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          window.location.href = "{{ url_for('pages.facility_login') }}";
+        } else {
+          alert("ログアウトに失敗しました。時間を置いて再度お試しください。");
+        }
+      } catch (e) {
+        console.error(e);
+        alert("通信エラーが発生しました。");
+      }
+    });
+
+    // モーダル外クリックで閉じる
+    document.getElementById("facilityEditModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeFacilityEditModal();
+    });
+    document.getElementById("pharmacyEditModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closePharmacyEditModal();
+    });
+  </script>
+</body>
+</html>

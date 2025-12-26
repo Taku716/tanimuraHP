@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>施設認証 | 谷村皮フ科</title>
+
+  <!-- CSS（Flaskの static から配信） -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- AOS アニメーション用 CSS（CDN） -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+  <!-- Font Awesome アイコン（CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="select-page">
+  <header class="select-header">
+    <h1 data-aos="fade-down">
+      <i class="fas fa-building"></i>施設認証
+    </h1>
+    <p data-aos="fade-down" data-aos-delay="200">
+      施設アカウントでログインまたは新規登録を行ってください
+    </p>
+    <!-- 戻る：選択ページへ -->
+    <a href="{{ url_for('pages.select') }}" class="back-button">
+      <i class="fas fa-arrow-left"></i> 戻る
+    </a>
+  </header>
+
+  <main class="select-main">
+    <div class="select-container" data-aos="fade-up">
+      <!-- 施設認証のメリット紹介 -->
+      <div class="facility-auth-benefits">
+        <h3><i class="fas fa-star"></i> 施設認証のメリット</h3>
+        <div class="benefits-list">
+          <div><i class="fas fa-users"></i>患者情報の安全な管理</div>
+          <div><i class="fas fa-history"></i>往診履歴の保存・再利用</div>
+          <div><i class="fas fa-clock"></i>申し込み時間の短縮</div>
+          <div><i class="fas fa-chart-line"></i>統計・レポート機能</div>
+          <div><i class="fas fa-bell"></i>リマインダー通知</div>
+          <div><i class="fas fa-file-export"></i>データ一括管理</div>
+        </div>
+      </div>
+
+      <!-- 選択オプション -->
+      <div class="select-options">
+        <!-- ログインカード -->
+        <a href="{{ url_for('pages.facility_login') }}" class="option-card facility-login" data-aos="fade-up" data-aos-delay="100">
+          <div class="option-icon">
+            <i class="fas fa-sign-in-alt"></i>
+          </div>
+          <h2>施設ログイン</h2>
+          <p>
+            既存のアカウントをお持ちの施設様は<br>
+            こちらからログインしてください
+          </p>
+          <div class="option-features">
+            <div><i class="fas fa-check"></i>患者履歴の呼び出し</div>
+            <div><i class="fas fa-check"></i>スピード申し込み</div>
+          </div>
+          <div class="option-arrow">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </a>
+
+        <!-- 新規登録カード -->
+        <a href="{{ url_for('pages.facility_register') }}" class="option-card facility-register" data-aos="fade-up" data-aos-delay="200">
+          <div class="option-icon">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <h2>新規施設登録</h2>
+          <p>
+            初回ご利用の施設様は<br>
+            こちらから新規登録を行ってください
+          </p>
+          <div class="option-features">
+            <div><i class="fas fa-check"></i>無料アカウント作成</div>
+            <div><i class="fas fa-check"></i>即日利用開始</div>
+          </div>
+          <div class="option-arrow">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- 注意事項 -->
+      <div class="select-note" data-aos="fade-up" data-aos-delay="300">
+        <i class="fas fa-info-circle"></i>
+        <p>施設認証により、患者情報を安全に管理し、効率的な往診申し込みが可能になります</p>
+      </div>
+
+      <!-- ゲストアクセス（個人申し込みへのリンク） -->
+      <div class="guest-access" data-aos="fade-up" data-aos-delay="400">
+        <h3><i class="fas fa-user"></i> 個人でのご利用をお考えの方</h3>
+        <p>施設ではなく個人でのご利用の場合は、こちらから申し込みください。</p>
+        <a href="{{ url_for('pages.reservation') }}" class="guest-button">
+          <i class="fas fa-user"></i>
+          個人での申し込み
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-copyright"></i> 谷村皮フ科 - 安心の往診医療サービス</p>
+  </footer>
+
+  <!-- AOS アニメーション用 JS（CDN） -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // ページ読み込み時にセッション確認（ログイン中ならカード表示をダッシュボードに差し替え）
+    document.addEventListener('DOMContentLoaded', function() {
+      const session = sessionStorage.getItem('facilitySession');
+      if (session) {
+        const facility = JSON.parse(session);
+        const loginTime = new Date(facility.loginTime);
+        const now = new Date();
+        const hours = (now - loginTime) / (1000 * 60 * 60);
+
+        if (hours < 24) {
+          const loginCard = document.querySelector('.facility-login');
+          const loginCardContent = loginCard.querySelector('p');
+          loginCardContent.innerHTML = `
+            <strong style="color: #4CAF50;">
+              <i class="fas fa-check-circle"></i>
+              ${facility.facilityName} としてログイン中
+            </strong><br>
+            ダッシュボードに移動します
+          `;
+          loginCard.querySelector('h2').innerHTML = '<i class="fas fa-tachometer-alt"></i> ダッシュボード';
+          // ダッシュボードへ
+          loginCard.setAttribute('href', "{{ url_for('pages.facility') }}");
+        }
+      }
+    });
+
+    // カードクリック時のエフェクト
+    document.querySelectorAll('.option-card').forEach(card => {
+      card.addEventListener('click', function() {
+        this.style.transform = 'scale(0.98)';
+        setTimeout(() => { this.style.transform = ''; }, 150);
+      });
+    });
+  </script>
+
+  <style>
+    /* 追加のスタイル */
+    .option-features { margin: 1em 0; font-size: 0.9em; }
+    .option-features div {
+      margin: 0.3em 0; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 0.5em;
+    }
+    .option-features i { color: #4CAF50; font-size: 0.8em; }
+
+    .guest-access {
+      background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+      padding: 2em; border-radius: 15px; text-align: center;
+      border: 2px solid #DEE2E6; margin-top: 2em;
+    }
+    .guest-access h3 { color: #495057; margin-bottom: 1em; font-size: 1.2em; }
+    .guest-access p { color: #6C757D; margin-bottom: 1.5em; line-height: 1.6; }
+    .guest-button {
+      display: inline-block; background: linear-gradient(135deg, #6C757D 0%, #ADB5BD 100%);
+      color: white; text-decoration: none; padding: 1em 2em; border-radius: 25px;
+      font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(108,117,125,0.3);
+    }
+    .guest-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(108,117,125,0.4);
+      background: linear-gradient(135deg, #495057 0%, #6C757D 100%);
+    }
+    .guest-button i { margin-right: 0.5em; }
+  </style>
+</body>
+</html>

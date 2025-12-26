@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>医院側ログイン | 往診管理</title>
+
+  <!-- 共通CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body class="auth-page">
+
+  <!-- ヘッダー -->
+  <header class="auth-header">
+    <h1>
+      <i class="fas fa-user-shield"></i>
+      医院側ログイン
+    </h1>
+    <p>管理者アカウントでログインしてください</p>
+
+    <!-- ✅ 戻る（ホームへ） -->
+    <!-- BuildError 回避：Blueprint配下なので pages.index を指定 -->
+    <a href="{{ url_for('pages.index') }}" class="back-button">
+      <i class="fas fa-home"></i> ホーム
+    </a>
+  </header>
+
+  <!-- メイン -->
+  <main class="auth-container">
+
+    <!-- フラッシュメッセージ -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-area">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- ログインフォーム -->
+    <form method="POST" action="{{ url_for('pages.admin_login') }}">
+
+      <div class="form-group">
+        <label>
+          <i class="fas fa-user"></i>
+          ユーザー名
+        </label>
+        <input
+          type="text"
+          name="username"
+          placeholder="管理者ユーザー名"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>
+          <i class="fas fa-lock"></i>
+          パスワード
+        </label>
+        <input
+          type="password"
+          name="password"
+          placeholder="パスワード"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-primary">
+        ログイン
+      </button>
+
+    </form>
+
+  </main>
+
+</body>
+</html>

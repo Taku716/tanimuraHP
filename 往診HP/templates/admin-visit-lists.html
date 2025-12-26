@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>申込一覧 | 医院側</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+
+    .auth-container { max-width: 1200px; }
+
+    .list-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: rgba(255,255,255,0.92);
+    }
+    .list-table th, .list-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .list-table thead th {
+      font-weight: 900;
+      background: rgba(150, 234, 243, 0.85);
+      color: #000;
+      white-space: nowrap;
+    }
+    .list-table tbody tr:hover td { background: rgba(0,0,0,0.02); }
+
+    .muted { color: rgba(0,0,0,0.55); font-size: 13px; font-weight: 800; margin-bottom: 12px; }
+    .link-btn { text-decoration: none; font-weight: 900; display:inline-flex; align-items:center; gap:6px; white-space: nowrap; }
+
+    .pill {
+      display:inline-block; padding: 4px 10px; border-radius: 999px;
+      font-weight: 900; font-size: 12px;
+      background: rgba(0,0,0,.06);
+      white-space: nowrap;
+    }
+    .pill.facility { background: rgba(46, 125, 50, 0.14); color: #1b5e20; }
+    .pill.personal { background: rgba(33, 150, 243, 0.14); color: #0b67d0; }
+
+    .pill.unread { background: rgba(244, 67, 54, 0.14); color: #c62828; }
+    .pill.read   { background: rgba(0, 0, 0, 0.08); color: rgba(0,0,0,0.65); }
+
+    .sender {
+      font-weight: 900;
+      max-width: 520px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 700px){
+      .list-table { min-width: 940px; }
+      .sender { max-width: 360px; }
+    }
+
+    /* 一覧ページを印刷することは少ないが、崩れ防止だけ */
+    @media print{
+      .back-button{ display:none !important; }
+      .table-wrap{ overflow: visible !important; }
+      .list-table{ min-width: 0 !important; }
+    }
+  </style>
+</head>
+
+<body class="auth-page">
+  <header class="auth-header">
+    <h1><i class="fas fa-clipboard-list"></i> 申込一覧</h1>
+    <p>施設・個人から送信された申込を確認します</p>
+
+    <a href="{{ url_for('pages.admin_logout') }}" class="back-button">
+      <i class="fas fa-sign-out-alt"></i> ログアウト
+    </a>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-form">
+
+      <div class="muted">
+        {% if lists %}
+          全 {{ lists|length }} 件（最新200件まで表示）
+        {% else %}
+          0件
+        {% endif %}
+      </div>
+
+      {% if lists %}
+        <div class="table-wrap">
+          <table class="list-table">
+            <thead>
+              <tr>
+                <th style="width: 12%;">種別</th>
+                <th style="width: 12%;">既読</th>
+                <th style="width: 46%;">送信元</th>
+                <th style="width: 20%;">受信日時</th>
+                <th style="width: 10%;">詳細</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in lists %}
+                <tr>
+                  <td>
+                    {% if v.kind == "personal" %}
+                      <span class="pill personal">個人</span>
+                    {% else %}
+                      <span class="pill facility">施設</span>
+                    {% endif %}
+                  </td>
+
+                  <td>
+                    {% if (v.status or "new") == "new" %}
+                      <span class="pill unread">未読</span>
+                    {% else %}
+                      <span class="pill read">既読</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="sender" title="{{ v.display_sender_name }}">
+                    {{ v.display_sender_name }}
+                  </td>
+
+                  <td>
+                    {{ (v.created_at_jst or v.created_at).strftime("%Y-%m-%d %H:%M") }}
+                  </td>
+
+                  <td>
+                    <a class="link-btn" href="{{ url_for('pages.admin_visit_list_detail', visit_list_id=v.id) }}">
+                      開く <i class="fas fa-chevron-right"></i>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="font-weight:900; color:rgba(0,0,0,0.6);">
+          まだ申込がありません。
+        </p>
+      {% endif %}
+
+    </div>
+  </main>
+</body>
+</html>

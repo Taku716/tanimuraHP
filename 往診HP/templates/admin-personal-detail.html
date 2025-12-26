@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>個人申込 詳細 | 医院側</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+  .auth-page{ background:#f3eef9; }
+  .auth-container{ max-width: 1000px; }
+  .box{
+    background: rgba(255,255,255,.95);
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .box h3{
+    margin: 0 0 10px 0;
+    font-weight: 900;
+    color: rgba(0,0,0,.75);
+    display:flex; align-items:center; gap:8px;
+  }
+  .row{
+    display:flex; gap: 10px; flex-wrap: wrap;
+    font-weight: 800; color: rgba(0,0,0,.75);
+    line-height: 1.8;
+  }
+  .k{ min-width: 120px; color: rgba(0,0,0,.55); font-weight: 900; }
+  .v{ font-weight: 900; color:#0b67d0; }
+
+  .thumbs{
+    display:flex; flex-wrap: wrap; gap: 8px;
+  }
+  .thumb{
+    width: 72px; height:72px; object-fit:cover;
+    border-radius: 10px; cursor:pointer;
+    border: 2px solid rgba(0,0,0,.1);
+  }
+
+  .image-modal{
+    display:none; position:fixed; inset:0;
+    background: rgba(0,0,0,.85);
+    z-index:9999;
+    align-items:center; justify-content:center;
+    padding: 20px;
+  }
+  .image-modal-inner{
+    max-width: 92vw; max-height: 88vh;
+    display:flex; flex-direction: column;
+    gap: 10px; align-items: center;
+  }
+  .image-modal img{
+    max-width: 92vw;
+    max-height: 78vh;
+    border-radius:12px;
+    background: #111;
+  }
+  .modal-actions{ display:flex; gap:10px; flex-wrap: wrap; justify-content:center; }
+  .modal-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border:none;
+    cursor:pointer;
+    font-weight: 900;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    backdrop-filter: blur(10px);
+  }
+</style>
+</head>
+
+<body class="auth-page">
+
+<header class="auth-header">
+  <h1><i class="fas fa-file-medical"></i> 個人申込 詳細</h1>
+  <a href="{{ url_for('pages.admin_visit_lists') }}" class="back-button">
+    <i class="fas fa-arrow-left"></i> 戻る
+  </a>
+</header>
+
+<main class="auth-container">
+  <div class="auth-form">
+
+    <div class="box">
+      <h3><i class="fas fa-clock"></i> 受信情報</h3>
+      <div class="row"><span class="k">受付ID</span><span class="v">#{{ v.id }}</span></div>
+      <div class="row"><span class="k">受信日時</span><span class="v">{{ v.created_at.strftime("%Y-%m-%d %H:%M") }}</span></div>
+    </div>
+
+    <div class="box">
+      <h3><i class="fas fa-user"></i> 申し込み者</h3>
+      <div class="row"><span class="k">氏名</span><span class="v">{{ applicant.get("name","") }}</span></div>
+      <div class="row"><span class="k">電話</span><span class="v">{{ applicant.get("tel","") }}</span></div>
+      <div class="row"><span class="k">郵便番号</span><span class="v">{{ applicant.get("zip","") }}</span></div>
+      <div class="row"><span class="k">住所</span><span class="v">{{ applicant.get("address","") }}</span></div>
+      {% if applicant.get("fax") %}
+        <div class="row"><span class="k">FAX</span><span class="v">{{ applicant.get("fax") }}</span></div>
+      {% endif %}
+    </div>
+
+    <div class="box">
+      <h3><i class="fas fa-credit-card"></i> 請求先</h3>
+      <div class="row"><span class="k">同一</span><span class="v">{{ "はい" if billing.get("same_as_applicant") else "いいえ" }}</span></div>
+      <div class="row"><span class="k">氏名</span><span class="v">{{ billing.get("name","") }}</span></div>
+      <div class="row"><span class="k">続柄</span><span class="v">{{ billing.get("relation","") }}</span></div>
+      <div class="row"><span class="k">郵便番号</span><span class="v">{{ billing.get("zip","") }}</span></div>
+      <div class="row"><span class="k">住所</span><span class="v">{{ billing.get("address","") }}</span></div>
+      <div class="row"><span class="k">電話</span><span class="v">{{ billing.get("tel","") }}</span></div>
+    </div>
+
+    <div class="box">
+      <h3><i class="fas fa-pills"></i> 薬局</h3>
+      <div class="row"><span class="k">薬局名</span><span class="v">{{ pharmacy.get("name","") }}</span></div>
+      <div class="row"><span class="k">郵便番号</span><span class="v">{{ pharmacy.get("zip","") }}</span></div>
+      <div class="row"><span class="k">住所</span><span class="v">{{ pharmacy.get("address","") }}</span></div>
+      <div class="row"><span class="k">電話</span><span class="v">{{ pharmacy.get("tel","") }}</span></div>
+      <div class="row"><span class="k">FAX</span><span class="v">{{ pharmacy.get("fax","") }}</span></div>
+    </div>
+
+    {% if remarks and remarks|trim %}
+    <div class="box">
+      <h3><i class="fas fa-pen"></i> 備考</h3>
+      <div style="white-space:pre-wrap; font-weight: 800; line-height: 1.8;">
+        {{ remarks }}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="box">
+      <h3><i class="fas fa-images"></i> 添付画像</h3>
+      {% if images_srcs and images_srcs|length > 0 %}
+        <div class="thumbs">
+          {% for src in images_srcs %}
+            <img src="{{ src }}" class="thumb" alt="添付画像" onclick="openModal('{{ src }}')">
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="font-weight:900; color: rgba(0,0,0,.55);">なし</div>
+      {% endif %}
+    </div>
+
+  </div>
+</main>
+
+<div id="imageModal" class="image-modal" onclick="closeModal()">
+  <div class="image-modal-inner" onclick="event.stopPropagation()">
+    <img id="modalImg" alt="画像プレビュー">
+    <div class="modal-actions">
+      <button type="button" class="modal-btn" onclick="closeModal()">
+        <i class="fas fa-times"></i> 閉じる
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(src){
+    document.getElementById("modalImg").src = src;
+    document.getElementById("imageModal").style.display = "flex";
+  }
+  function closeModal(){
+    document.getElementById("imageModal").style.display = "none";
+  }
+</script>
+
+</body>
+</html>

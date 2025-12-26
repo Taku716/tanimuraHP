@@ -1,0 +1,2748 @@
+/* フォント読み込み */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+/* CSS変数で色を管理 */
+:root {
+  --primary-blue: #2196F3;
+  --primary-light: #64B5F6;
+  --primary-dark: #1976D2;
+  --secondary-green: #4CAF50;
+  --accent-orange: #FF9800;
+  --text-dark: #212121;
+  --text-secondary: #757575;
+  --background-light: #FAFAFA;
+  --white: #FFFFFF;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+/* ベースのスタイル */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  color: var(--text-dark);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ヘッダー */
+header {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-light) 100%);
+  padding: 3em 1em;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+header h1 {
+  font-size: 2.5em;
+  color: var(--white);
+  margin-bottom: 0.5em;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+}
+
+header h1 i {
+  margin-right: 0.3em;
+  color: #FFF176;
+}
+
+header p {
+  font-size: 1.3em;
+  color: var(--white);
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+  font-weight: 300;
+}
+
+/* ナビゲーション風の見出し */
+.nav-hint {
+  background: var(--white);
+  padding: 1em;
+  margin: 2em auto;
+  max-width: 800px;
+  border-radius: 50px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* ネット予約ボタン */
+.reservation-button-container {
+  text-align: center;
+  margin: 2em auto;
+  max-width: 800px;
+  padding: 0 1em;
+}
+
+.reservation-button {
+  display: inline-block;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  color: white;
+  text-decoration: none;
+  padding: 1.5em 3em;
+  border-radius: 50px;
+  font-size: 1.3em;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.reservation-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+  background: linear-gradient(135deg, #FF5252, #FF7043);
+}
+
+.reservation-button:active {
+  transform: translateY(-1px);
+}
+
+.reservation-button i {
+  margin-right: 0.5em;
+  font-size: 1.2em;
+}
+
+.button-subtitle {
+  display: block;
+  font-size: 0.7em;
+  font-weight: 400;
+  margin-top: 0.3em;
+  opacity: 0.9;
+}
+
+/* メインコンテンツ */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2em 1em;
+}
+
+/* セクションカード */
+section {
+  background: var(--white);
+  padding: 2em;
+  margin-bottom: 2em;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(33, 150, 243, 0.1);
+}
+
+section:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-blue), var(--secondary-green), var(--accent-orange));
+}
+
+/* セクションタイトル */
+h2 {
+  color: var(--primary-dark);
+  margin-bottom: 1em;
+  font-size: 1.4em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+h2 i {
+  font-size: 1.2em;
+  color: var(--primary-blue);
+  background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+  padding: 0.5em;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 特別なセクションスタイル */
+.hero-section {
+  background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+  border-left: 5px solid var(--secondary-green);
+}
+
+.location-section {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+  border-left: 5px solid var(--accent-orange);
+}
+
+.contact-section {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  border-left: 5px solid #9C27B0;
+  text-align: center;
+}
+
+/* リスト */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+ul li {
+  padding: 0.5em 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+ul li::before {
+  content: '\f058';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: var(--secondary-green);
+  font-size: 0.9em;
+}
+
+/* スケジュールリスト */
+.schedule-list li::before {
+  content: '\f017';
+  color: var(--accent-orange);
+}
+
+/* 医師の凡例 */
+.doctor-legend {
+  display: flex;
+  gap: 1.5em;
+  margin-bottom: 1.5em;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em 1em;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.doctor-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.doctor-color.tanimura { background-color: #2196F3; }
+.doctor-color.ito { background-color: #FFC107; }
+.doctor-color.matsuda { background-color: #E91E63; }
+
+/* カレンダー形式のスケジュール表 */
+.schedule-calendar {
+  background: var(--white);
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  border: 3px solid #e0e0e0;
+  font-size: 1.1em;
+}
+
+.calendar-header {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr 1fr;
+  background: linear-gradient(135deg, #B3E5FC, #81D4FA);
+  color: var(--text-dark);
+  font-weight: 700;
+}
+
+.time-header {
+  padding: 1.5em 1em;
+  text-align: center;
+  border-right: 3px solid rgba(255, 255, 255, 0.5);
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.day-header {
+  padding: 1.5em 1em;
+  text-align: center;
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.day-header:last-child {
+  border-right: none;
+}
+
+.calendar-row {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr 1fr;
+  border-bottom: 3px solid #e0e0e0;
+}
+
+.calendar-row:last-child {
+  border-bottom: none;
+}
+
+.time-cell {
+  padding: 2em 1.5em;
+  background: var(--white);
+  border-right: 3px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.time-label {
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.5em;
+  font-size: 1.2em;
+}
+
+.time-range {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 1.1em;
+  color: var(--text-dark);
+  font-weight: 700;
+  background: rgba(179, 229, 252, 0.3);
+  padding: 0.3em 0.8em;
+  border-radius: 8px;
+  border: 1px solid rgba(33, 150, 243, 0.2);
+}
+
+.schedule-cell {
+  padding: 1.5em 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  border-right: 2px solid #e0e0e0;
+  min-height: 120px;
+  transition: background-color 0.2s ease;
+}
+
+.schedule-cell:hover {
+  background-color: #f0f7ff;
+}
+
+.schedule-cell:last-child {
+  border-right: none;
+}
+
+/* 医師タグ */
+.doctor-tag {
+  padding: 0.4em 0.8em;
+  border-radius: 15px;
+  font-size: 1em;
+  font-weight: 600;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  display: inline-block;
+  text-align: center;
+  min-width: 50px;
+  letter-spacing: 0.5px;
+}
+
+.doctor-tag.tanimura {
+  background: linear-gradient(135deg, #2196F3, #64B5F6);
+}
+
+.doctor-tag.ito {
+  background: linear-gradient(135deg, #FFC107, #FFD54F);
+  color: #333;
+}
+
+.doctor-tag.matsuda {
+  background: linear-gradient(135deg, #E91E63, #F06292);
+}
+
+/* エリアリスト */
+.area-list li::before {
+  content: '\f3c5';
+  color: var(--primary-blue);
+}
+
+/* 対象地域の展開ボタン */
+.area-toggle-btn {
+  background: linear-gradient(135deg, var(--accent-orange), #FFB74D);
+  color: var(--white);
+  border: none;
+  padding: 1em 1.5em;
+  border-radius: 25px;
+  font-size: 1em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 1em 0;
+  box-shadow: 0 2px 10px rgba(255, 152, 0, 0.3);
+}
+
+.area-toggle-btn:hover {
+  background: linear-gradient(135deg, #F57C00, var(--accent-orange));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+}
+
+.area-toggle-btn:active {
+  transform: translateY(0);
+}
+
+.toggle-icon {
+  transition: transform 0.3s ease;
+  margin-left: auto;
+}
+
+/* 対象地域リストコンテナ */
+.area-list-container {
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  opacity: 0;
+  margin-top: 0;
+}
+
+.area-list-container.active {
+  max-height: 400px;
+  opacity: 1;
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 2px dashed rgba(255, 152, 0, 0.3);
+}
+
+.area-subtitle {
+  margin-bottom: 1em;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.area-note {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--text-secondary);
+}
+
+.area-note i {
+  color: var(--accent-orange);
+  margin-right: 0.5em;
+}
+
+/* 強調テキスト */
+strong {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* コンタクト情報 */
+.contact-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5em;
+  margin-top: 2em;
+}
+
+.contact-card {
+  background: var(--white);
+  padding: 1.5em;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+  display: block;
+}
+
+.contact-card:hover {
+  transform: scale(1.05);
+}
+
+.contact-card i {
+  font-size: 2em;
+  color: var(--primary-blue);
+  margin-bottom: 0.5em;
+}
+
+.contact-number {
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin: 0.5em 0;
+}
+
+/* 電話リンクスタイル */
+.phone-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.phone-link:hover {
+  border-color: var(--primary-blue);
+  box-shadow: 0 6px 25px rgba(33, 150, 243, 0.2);
+  transform: scale(1.05) translateY(-2px);
+}
+
+.phone-link:active {
+  transform: scale(0.98);
+}
+
+.call-action {
+  margin-top: 1em;
+  padding: 0.5em 1em;
+  background: linear-gradient(135deg, var(--primary-blue), var(--primary-light));
+  color: var(--white);
+  border-radius: 25px;
+  font-size: 0.9em;
+  font-weight: 500;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.phone-link:hover .call-action {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+  transform: scale(1.1);
+}
+
+.call-action i {
+  font-size: 0.9em;
+  margin-right: 0.3em;
+  color: var(--white);
+}
+
+/* フッター */
+footer {
+  background: linear-gradient(135deg, var(--text-dark) 0%, #424242 100%);
+  color: var(--white);
+  text-align: center;
+  padding: 2em;
+  margin-top: 3em;
+}
+
+/* 装飾アイコン */
+.floating-icons {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.floating-icon {
+  position: absolute;
+  color: rgba(33, 150, 243, 0.1);
+  animation: floatIcon 8s ease-in-out infinite;
+}
+
+.floating-icon:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+.floating-icon:nth-child(2) { top: 20%; right: 10%; animation-delay: 2s; }
+.floating-icon:nth-child(3) { bottom: 30%; left: 15%; animation-delay: 4s; }
+.floating-icon:nth-child(4) { bottom: 10%; right: 20%; animation-delay: 6s; }
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(180deg); }
+}
+
+/* ======================
+   予約フォーム専用スタイル
+   ====================== */
+
+.reservation-page {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E8EAF6 100%);
+}
+
+.reservation-header {
+  background: linear-gradient(135deg, #673AB7 0%, #9C27B0 100%);
+  padding: 3em 1em 2em;
+  text-align: center;
+  position: relative;
+}
+
+.reservation-header h1 {
+  font-size: 2.2em;
+  color: var(--white);
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.reservation-header p {
+  font-size: 1.1em;
+  color: var(--white);
+  opacity: 0.95;
+  font-weight: 300;
+}
+
+.back-button {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--white);
+  text-decoration: none;
+  padding: 0.7em 1.2em;
+  border-radius: 25px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.back-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateX(-3px);
+}
+
+.reservation-main {
+  max-width: 800px;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+
+.form-container {
+  background: var(--white);
+  padding: 2em;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.reservation-form {
+  /* フォーム全体のスタイル */
+}
+
+.form-section {
+  margin-bottom: 2.5em;
+  padding-bottom: 2em;
+  border-bottom: 1px solid #f0f0f0;
+  position: relative;
+}
+
+.form-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 2em;
+}
+
+.form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4, #FFEAA7, #DDA0DD, #FF6B6B);
+  background-size: 200% 100%;
+  animation: rainbow 3s ease infinite;
+  border-radius: 2px;
+}
+
+/* 重要事項欄は虹色の線を除外 */
+.form-section.important-section::before {
+  display: none;
+}
+
+@keyframes rainbow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.form-section h2 {
+  color: #673AB7;
+  margin-bottom: 1.5em;
+  font-size: 1.3em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid #E1BEE7;
+  margin-top: 0.5em;
+}
+
+.form-section h2 i {
+  color: #673AB7;
+  font-size: 1.2em;
+}
+
+/* 重要事項セクション */
+.important-section {
+  background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+  padding: 2em;
+  border-radius: 15px;
+  border: 2px solid #EF5350;
+}
+
+.important-section h2 {
+  color: #D32F2F;
+  border-bottom: 2px solid #FFCDD2;
+  margin-top: 0;
+}
+
+.important-section h2 i {
+  color: #D32F2F;
+}
+
+.notice-box {
+  background: var(--white);
+  padding: 1.5em;
+  border-radius: 10px;
+  margin-bottom: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid #FFCDD2;
+}
+
+.notice-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notice-list li {
+  padding: 0.5em 0;
+  color: var(--text-dark);
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.notice-list li::before {
+  content: '\f06a';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: #D32F2F;
+  margin-top: 0.1em;
+  flex-shrink: 0;
+}
+
+.section-description {
+  color: var(--text-secondary);
+  margin-bottom: 1.5em;
+  line-height: 1.6;
+  background: #f8f9fa;
+  padding: 1em;
+  border-radius: 8px;
+  border-left: 4px solid #9C27B0;
+}
+
+.form-group {
+  margin-bottom: 1.5em;
+}
+
+.form-row {
+  display: flex;
+  gap: 1.5em;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.required {
+  color: #F44336;
+  font-weight: 700;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 1em;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1em;
+  transition: all 0.3s ease;
+  background: var(--white);
+  font-family: inherit;
+}
+
+input[type="text"]:focus,
+input[type="tel"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #9C27B0;
+  box-shadow: 0 0 0 3px rgba(156, 39, 176, 0.1);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.5;
+}
+
+/* 郵便番号入力欄のスタイル */
+.zip-input {
+  max-width: 200px;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.input-help {
+  display: block;
+  margin-top: 0.5em;
+  color: var(--text-secondary);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+/* 住所自動入力のアニメーション */
+input[type="text"].loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.notice-section {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+  padding: 2em;
+  border-radius: 15px;
+  border: 2px solid #FFB74D;
+}
+
+.form-actions {
+  text-align: center;
+  padding-top: 2em;
+  border-top: 2px solid #f0f0f0;
+}
+
+.submit-button {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: var(--white);
+  border: none;
+  padding: 1.2em 3em;
+  border-radius: 50px;
+  font-size: 1.2em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+.submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, #388E3C 0%, #4CAF50 100%);
+}
+
+.submit-button:active {
+  transform: translateY(0);
+}
+
+.form-note {
+  margin-top: 1em;
+  color: var(--text-secondary);
+  font-size: 0.9em;
+}
+
+/* 支払い情報ボックス */
+.payment-info-box {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  border-left: 4px solid #9C27B0;
+  padding: 1.2em;
+  margin-bottom: 1.5em;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.1);
+}
+
+.payment-info-box p {
+  margin: 0 0 0.5em 0;
+  color: var(--text-dark);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.payment-info-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* 薬局情報ボックス */
+.pharmacy-info-box {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  border-left: 4px solid #9C27B0;
+  padding: 1.2em;
+  margin-bottom: 1.5em;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.1);
+}
+
+.pharmacy-info-box p {
+  margin: 0;
+  color: var(--text-dark);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* 往診リストボタン */
+.visit-list-button-container {
+  text-align: center;
+  margin-top: 2em;
+  padding: 1.5em;
+  background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+  border-radius: 15px;
+  border: 2px solid #4CAF50;
+}
+
+.visit-list-button {
+  display: inline-block;
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  text-decoration: none;
+  padding: 1.2em 2.5em;
+  border-radius: 50px;
+  font-size: 1.1em;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.visit-list-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, #388E3C 0%, #4CAF50 100%);
+}
+
+.visit-list-button i {
+  margin-right: 0.5em;
+}
+
+.visit-list-note {
+  margin-top: 1em;
+  color: var(--text-secondary);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+/* ======================
+   往診リストページ専用スタイル
+   ====================== */
+
+.visit-list-page {
+  background: linear-gradient(135deg, #E8F5E8 0%, #F3E5F5 100%);
+  min-height: 100vh;
+}
+
+.visit-list-header {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  padding: 3em 1em 2em;
+  text-align: center;
+  position: relative;
+}
+
+.visit-list-header h1 {
+  font-size: 2.2em;
+  color: var(--white);
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.visit-list-header p {
+  font-size: 1.1em;
+  color: var(--white);
+  opacity: 0.95;
+  font-weight: 300;
+}
+
+.visit-list-main {
+  max-width: 1200px;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+
+.visit-list-container {
+  background: var(--white);
+  padding: 2em;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* リストヘッダー */
+.list-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2em;
+  align-items: end;
+  margin-bottom: 1.5em;
+  padding-bottom: 1em;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.facility-name-field label {
+  display: block;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.facility-name-field input {
+  width: 100%;
+  padding: 0.8em;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1em;
+}
+
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+}
+
+.year-input, .month-input, .day-input {
+  width: 60px;
+  padding: 0.5em;
+  border: 2px solid #e0e0e0;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 1em;
+}
+
+.list-title {
+  text-align: center;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 1.5em;
+  padding: 1em;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 10px;
+  border: 2px solid #dee2e6;
+}
+
+/* 患者テーブル */
+.patient-table-container {
+  overflow-x: auto;
+  margin-bottom: 1.5em;
+}
+
+.patient-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid #dee2e6;
+  background: var(--white);
+}
+
+.patient-table th {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  padding: 1em 0.5em;
+  text-align: center;
+  font-weight: 600;
+  border: 1px solid #4CAF50;
+  font-size: 0.9em;
+}
+
+.patient-table th .sub-header {
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.patient-table td {
+  border: 1px solid #dee2e6;
+  padding: 0.5em;
+  vertical-align: top;
+}
+
+.patient-table input,
+.patient-table textarea {
+  width: 100%;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0.4em;
+  font-size: 0.9em;
+  background: var(--white);
+  transition: border-color 0.3s ease;
+}
+
+.patient-table input:focus,
+.patient-table textarea:focus {
+  outline: none;
+  border-color: #4CAF50;
+}
+
+.name-cell {
+  min-width: 120px;
+}
+
+.patient-name {
+  margin-bottom: 0.3em;
+  font-weight: 600;
+}
+
+.patient-kana {
+  font-size: 0.8em;
+  color: var(--text-secondary);
+}
+
+.birth-cell {
+  min-width: 120px;
+}
+
+.part-cell {
+  min-width: 80px;
+}
+
+.symptom-cell {
+  min-width: 150px;
+}
+
+.symptom-input {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.prescription-cell {
+  min-width: 80px;
+}
+
+/* テーブル操作ボタン */
+.table-controls {
+  display: flex;
+  gap: 1em;
+  margin-bottom: 2em;
+  justify-content: center;
+}
+
+.add-row-btn, .remove-row-btn {
+  padding: 0.8em 1.5em;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-row-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.add-row-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+.remove-row-btn {
+  background: linear-gradient(135deg, #f44336 0%, #ef5350 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+}
+
+.remove-row-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+}
+
+/* 注意事項 */
+.visit-list-notes {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+  padding: 1.5em;
+  border-radius: 10px;
+  border: 2px solid #FFB74D;
+  margin-bottom: 2em;
+}
+
+.visit-list-notes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.visit-list-notes li {
+  padding: 0.3em 0;
+  color: var(--text-dark);
+  font-size: 0.9em;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.visit-list-notes li::before {
+  content: '\f06a';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: #FF9800;
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+.fax-info {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 2px solid #FFB74D;
+  text-align: center;
+  font-size: 1.1em;
+  color: #E65100;
+}
+
+.payment-options {
+  background: #f8f9fa;
+  padding: 1.5em;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 1.5em;
+}
+
+.radio-group {
+  margin-bottom: 1.5em;
+}
+
+.radio-group:last-child {
+  margin-bottom: 0;
+}
+
+.radio-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8em;
+  cursor: pointer;
+  font-weight: 500;
+  margin-bottom: 0.5em;
+}
+
+input[type="radio"] {
+  display: none;
+}
+
+.radio-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #9C27B0;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+input[type="radio"]:checked + .radio-custom::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #9C27B0;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.radio-description {
+  font-size: 0.9em;
+  color: var(--text-secondary);
+  margin-left: 2.8em;
+  margin-top: 0.3em;
+}
+
+.billing-info-box {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  border-left: 4px solid #9C27B0;
+  padding: 1.2em;
+  margin-bottom: 1.5em;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.1);
+}
+
+.billing-info-box p {
+  margin: 0;
+  color: var(--text-dark);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ======================
+   選択ページ専用スタイル
+   ====================== */
+
+.select-page {
+  background: linear-gradient(135deg, #E8EAF6 0%, #F3E5F5 100%);
+  min-height: 100vh;
+}
+
+.select-header {
+  background: linear-gradient(135deg, #3F51B5 0%, #673AB7 100%);
+  padding: 3em 1em 2em;
+  text-align: center;
+  position: relative;
+}
+
+.select-header h1 {
+  font-size: 2.2em;
+  color: var(--white);
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.select-header p {
+  font-size: 1.1em;
+  color: var(--white);
+  opacity: 0.95;
+  font-weight: 300;
+}
+
+.select-main {
+  max-width: 900px;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+
+.select-container {
+  background: var(--white);
+  padding: 3em 2em;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.select-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2em;
+  margin-bottom: 2em;
+}
+
+.option-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 2.5em 2em;
+  border-radius: 20px;
+  text-decoration: none;
+  color: var(--text-dark);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+
+.option-card.individual {
+  border-color: #2196F3;
+}
+
+.option-card.individual:hover {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(33, 150, 243, 0.3);
+}
+
+.option-card.facility {
+  border-color: #FF9800;
+  position: relative;
+}
+
+.option-card.facility:hover {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(255, 152, 0, 0.3);
+}
+
+.option-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5em;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.option-card.individual .option-icon {
+  background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+}
+
+.option-card.facility .option-icon {
+  background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+}
+
+.option-icon i {
+  font-size: 2.5em;
+  color: var(--white);
+}
+
+.option-card h2 {
+  font-size: 1.8em;
+  margin-bottom: 1em;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.option-card p {
+  text-align: center;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1em;
+}
+
+.option-arrow {
+  position: absolute;
+  top: 50%;
+  right: 1.5em;
+  transform: translateY(-50%);
+  font-size: 1.5em;
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+}
+
+.option-card:hover .option-arrow {
+  transform: translateY(-50%) translateX(5px);
+  color: var(--primary-blue);
+}
+
+.coming-soon {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%);
+  color: var(--white);
+  padding: 0.5em 1em;
+  border-radius: 15px;
+  font-size: 0.8em;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(255, 87, 34, 0.3);
+}
+
+.select-note {
+  background: #f8f9fa;
+  padding: 1.5em;
+  border-radius: 15px;
+  border-left: 4px solid #2196F3;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-align: center;
+  justify-content: center;
+}
+
+.select-note i {
+  color: #2196F3;
+  font-size: 1.2em;
+}
+
+.select-note p {
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 500;
+}
+
+/* ======================
+   施設認証ページ専用スタイル
+   ====================== */
+
+.facility-login .option-icon {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+}
+
+.facility-register .option-icon {
+  background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+}
+
+.facility-login:hover {
+  background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+  border-color: #4CAF50;
+  box-shadow: 0 8px 30px rgba(76, 175, 80, 0.3);
+}
+
+.facility-register:hover {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  border-color: #2196F3;
+  box-shadow: 0 8px 30px rgba(33, 150, 243, 0.3);
+}
+
+.facility-auth-benefits {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  padding: 2em;
+  border-radius: 15px;
+  margin-bottom: 2em;
+  border: 2px solid #9C27B0;
+}
+
+.facility-auth-benefits h3 {
+  color: #673AB7;
+  margin-bottom: 1.5em;
+  font-size: 1.3em;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.benefits-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1em;
+}
+
+.benefits-list li {
+  background: var(--white);
+  padding: 1em;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.benefits-list li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.benefits-list li i {
+  color: #673AB7;
+  font-size: 1.2em;
+  width: 20px;
+  text-align: center;
+}
+
+/* ======================
+   認証フォーム専用スタイル
+   ====================== */
+
+.auth-page {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E8EAF6 100%);
+  min-height: 100vh;
+}
+
+.auth-header {
+  background: linear-gradient(135deg, #673AB7 0%, #9C27B0 100%);
+  padding: 3em 1em 2em;
+  text-align: center;
+  position: relative;
+}
+
+.auth-header h1 {
+  font-size: 2.2em;
+  color: var(--white);
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.auth-header p {
+  font-size: 1.1em;
+  color: var(--white);
+  opacity: 0.95;
+  font-weight: 300;
+}
+
+.auth-main {
+  max-width: 600px;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+
+.auth-container {
+  background: var(--white);
+  padding: 2.5em;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+}
+
+.auth-form {
+  /* 認証フォーム全体のスタイル */
+}
+
+.auth-form .form-section {
+  margin-bottom: 2em;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.auth-form .form-section::before {
+  display: none;
+}
+
+.auth-form .form-section h2 {
+  color: #673AB7;
+  font-size: 1.4em;
+  margin-bottom: 1.5em;
+  text-align: center;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.auth-toggle {
+  text-align: center;
+  margin-bottom: 2em;
+  padding: 1em;
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  border-radius: 15px;
+  border: 2px solid #DEE2E6;
+}
+
+.auth-toggle p {
+  margin: 0.5em 0;
+  color: var(--text-secondary);
+}
+
+.auth-toggle a {
+  color: #673AB7;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.auth-toggle a:hover {
+  color: #9C27B0;
+  text-decoration: underline;
+}
+
+.password-requirements {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+  padding: 1.2em;
+  border-radius: 10px;
+  margin-top: 1em;
+  border-left: 4px solid #FF9800;
+}
+
+.password-requirements h4 {
+  color: #E65100;
+  font-size: 1em;
+  margin-bottom: 0.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.password-requirements ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.password-requirements li {
+  color: var(--text-dark);
+  font-size: 0.9em;
+  margin-bottom: 0.3em;
+}
+
+.password-requirements li::before {
+  content: '\f00c';
+  color: #4CAF50;
+  margin-right: 0.5em;
+}
+
+/* ======================
+   ログイン状態・患者履歴機能専用スタイル
+   ====================== */
+
+.login-status {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  padding: 1em 2em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.login-info {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.login-info i {
+  font-size: 1.5em;
+}
+
+.logout-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: none;
+  padding: 0.6em 1.2em;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.patient-history-section {
+  background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+  padding: 2em;
+  border-radius: 15px;
+  margin-top: 2em;
+  border: 2px solid #4CAF50;
+}
+
+.patient-history-section h3 {
+  color: #2E7D32;
+  margin-bottom: 1.5em;
+  font-size: 1.3em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.patient-history-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5em;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.patient-history-list {
+  display: grid;
+  gap: 1em;
+  margin-bottom: 1.5em;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.patient-history-card {
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  border: 2px solid #DEE2E6;
+  border-radius: 12px;
+  padding: 1.2em;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.patient-history-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  border-color: #4CAF50;
+}
+
+.patient-history-card.selected {
+  background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+  border-color: #4CAF50;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.patient-card-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 1em;
+}
+
+.patient-checkbox {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-top: 0.2em;
+}
+
+.patient-checkbox input[type="checkbox"] {
+  display: none;
+}
+
+.checkbox-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #4CAF50;
+  border-radius: 4px;
+  position: relative;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.patient-checkbox input[type="checkbox"]:checked + .checkbox-custom {
+  background: #4CAF50;
+  border-color: #4CAF50;
+}
+
+.patient-checkbox input[type="checkbox"]:checked + .checkbox-custom::after {
+  content: '\f00c';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: white;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.8em;
+}
+
+.patient-info {
+  flex: 1;
+}
+
+.patient-info h4 {
+  margin: 0 0 0.5em 0;
+  color: #2E7D32;
+  font-size: 1.1em;
+}
+
+.patient-kana {
+  color: #757575;
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.patient-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.patient-details span {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.patient-details i {
+  color: #4CAF50;
+  width: 14px;
+  text-align: center;
+}
+
+.history-actions {
+  display: flex;
+  gap: 1em;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.history-btn {
+  padding: 0.8em 1.5em;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.select-all {
+  background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.clear-all {
+  background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+}
+
+.create-list {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.history-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.attached-list-card {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+  border: 2px solid #9C27B0;
+  border-radius: 12px;
+  padding: 1.5em;
+  margin-bottom: 1em;
+  transition: all 0.3s ease;
+}
+
+.attached-list-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(156, 39, 176, 0.3);
+}
+
+.attached-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1em;
+}
+
+.attached-list-header h4 {
+  color: #673AB7;
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.attached-list-date {
+  background: #673AB7;
+  color: white;
+  padding: 0.3em 0.8em;
+  border-radius: 15px;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.attached-list-body {
+  margin-bottom: 1em;
+}
+
+.attached-list-body p {
+  margin: 0.3em 0;
+  color: #555;
+  font-size: 0.9em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.attached-list-body i {
+  color: #673AB7;
+  width: 16px;
+  text-align: center;
+}
+
+.patient-summary {
+  margin-top: 0.8em;
+  padding: 0.8em;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  font-size: 0.85em;
+}
+
+.patient-name {
+  background: #673AB7;
+  color: white;
+  padding: 0.2em 0.6em;
+  border-radius: 12px;
+  margin-right: 0.3em;
+  font-size: 0.8em;
+}
+
+.attached-list-actions {
+  display: flex;
+  gap: 0.8em;
+  justify-content: center;
+}
+
+.view-attached-btn, .remove-attached-btn {
+  padding: 0.6em 1.2em;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.85em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.view-attached-btn {
+  background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+  color: white;
+}
+
+.remove-attached-btn {
+  background: linear-gradient(135deg, #f44336 0%, #ef5350 100%);
+  color: white;
+}
+
+.view-attached-btn:hover, .remove-attached-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* 事前入力メッセージ */
+.prefilled-message {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  padding: 1em 2em;
+  animation: slideDown 0.3s ease-out;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.prefilled-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.prefilled-content i:first-child {
+  font-size: 1.2em;
+}
+
+.close-message {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  padding: 0.4em 0.6em;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-left: auto;
+}
+
+.close-message:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/* ======================
+   画像添付機能専用スタイル
+   ====================== */
+
+.image-cell {
+  min-width: 120px;
+  text-align: center;
+}
+
+.image-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  align-items: center;
+}
+
+.image-upload-btn {
+  background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+  color: white;
+  border: none;
+  padding: 0.5em 1em;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.image-upload-btn:hover {
+  background: linear-gradient(135deg, #1976D2 0%, #2196F3 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+.image-upload-btn i {
+  font-size: 1em;
+}
+
+.image-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  justify-content: center;
+  max-width: 120px;
+}
+
+.image-thumbnail {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.image-thumbnail:hover {
+  transform: scale(1.1);
+  border-color: #2196F3;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.image-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-remove-btn {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.image-thumbnail:hover .image-remove-btn {
+  opacity: 1;
+}
+
+.image-count {
+  font-size: 0.75em;
+  color: #666;
+  font-weight: 600;
+  background: #e3f2fd;
+  padding: 0.2em 0.5em;
+  border-radius: 10px;
+}
+
+/* 画像プレビューモーダル */
+.image-modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  animation: fadeIn 0.3s ease;
+}
+
+.image-modal.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+  animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.5); }
+  to { transform: scale(1); }
+}
+
+.modal-content img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.modal-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  color: white;
+  font-size: 35px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  color: #f44336;
+  transform: scale(1.2);
+}
+
+.modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  border: none;
+  padding: 1em;
+  cursor: pointer;
+  font-size: 2em;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+.modal-nav:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.modal-prev {
+  left: 20px;
+}
+
+.modal-next {
+  right: 20px;
+}
+
+.modal-info {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+/* レスポンシブデザイン */
+@media (max-width: 768px) {
+  header h1 {
+    font-size: 2em;
+  }
+  
+  header p {
+    font-size: 1.1em;
+  }
+  
+  section {
+    padding: 1.5em;
+    margin-bottom: 1.5em;
+  }
+  
+  h2 {
+    font-size: 1.2em;
+  }
+  
+  .contact-info {
+    grid-template-columns: 1fr;
+  }
+  
+  main {
+    padding: 1em;
+  }
+  
+  /* カレンダー表のレスポンシブ */
+  .calendar-header, .calendar-row {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr;
+    font-size: 0.9em;
+  }
+  
+  .time-cell {
+    padding: 0.8em;
+  }
+  
+  .schedule-cell {
+    padding: 0.6em;
+    min-height: 60px;
+  }
+  
+  .doctor-tag {
+    font-size: 0.7em;
+    padding: 0.2em 0.4em;
+  }
+  
+  .doctor-legend {
+    gap: 1em;
+  }
+  
+  /* ネット予約ボタンのレスポンシブ */
+  .reservation-button {
+    font-size: 1.1em;
+    padding: 1.2em 2em;
+  }
+  
+  /* フォームのレスポンシブ */
+  .form-row {
+    flex-direction: column;
+  }
+  
+  .form-container {
+    padding: 1.5em;
+  }
+  
+  .reservation-main {
+    padding: 0 0.5em;
+  }
+  
+  .form-section h2 {
+    font-size: 1.2em;
+  }
+  
+  textarea {
+    min-height: 100px;
+  }
+  
+  .select-options {
+    grid-template-columns: 1fr;
+  }
+  
+  .option-card {
+    padding: 2em 1.5em;
+  }
+  
+  .option-card h2 {
+    font-size: 1.5em;
+  }
+  
+  .option-arrow {
+    right: 1em;
+  }
+  
+  .select-container {
+    padding: 2em 1.5em;
+  }
+  
+  .select-header h1 {
+    font-size: 1.8em;
+  }
+  
+  .select-main {
+    margin: 1.5em auto;
+  }
+  
+  /* 往診リストのレスポンシブ */
+  .visit-list-container {
+    padding: 1.5em;
+  }
+  
+  .list-header {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+  
+  .date-field {
+    justify-content: center;
+  }
+  
+  .patient-table {
+    font-size: 0.8em;
+  }
+  
+  .patient-table th,
+  .patient-table td {
+    padding: 0.3em;
+  }
+  
+  .table-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .visit-list-button {
+    font-size: 1em;
+    padding: 1em 2em;
+  }
+  
+  .visit-list-button-container {
+    padding: 1.2em;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: 1em;
+  }
+  
+  .attached-lists {
+    padding: 1.2em;
+  }
+  
+  .benefits-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .facility-auth-benefits {
+    padding: 1.5em;
+  }
+  
+  .auth-container {
+    padding: 2em 1.5em;
+  }
+  
+  .auth-header h1 {
+    font-size: 1.8em;
+  }
+  
+  .login-status {
+    padding: 0.8em 1em;
+    flex-direction: column;
+    gap: 0.8em;
+    text-align: center;
+  }
+  
+  .patient-history-section {
+    padding: 1.5em;
+  }
+  
+  .patient-history-container {
+    padding: 1em;
+  }
+  
+  .patient-details {
+    flex-direction: column;
+    gap: 0.5em;
+  }
+  
+  .history-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .history-btn {
+    width: 100%;
+    max-width: 250px;
+    justify-content: center;
+  }
+  
+  .attached-list-header {
+    flex-direction: column;
+    gap: 0.5em;
+    align-items: flex-start;
+  }
+  
+  .attached-list-actions {
+    flex-direction: column;
+  }
+  
+  .view-attached-btn, .remove-attached-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .patient-card-content {
+    flex-direction: column;
+    gap: 0.8em;
+  }
+  
+  /* 画像添付機能のレスポンシブ */
+  .image-upload-btn {
+    font-size: 0.75em;
+    padding: 0.4em 0.8em;
+  }
+  
+  .image-thumbnail {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .image-count {
+    font-size: 0.7em;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 2em 1em;
+  }
+  
+  header h1 {
+    font-size: 1.7em;
+  }
+  
+  section {
+    padding: 1.2em;
+  }
+  
+  h2 {
+    font-size: 1.1em;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3em;
+  }
+  
+  h2 i {
+    margin-bottom: 0.5em;
+  }
+  
+  /* 小さい画面でのカレンダー */
+  .schedule-calendar {
+    font-size: 0.8em;
+    overflow-x: auto;
+  }
+  
+  .calendar-header, .calendar-row {
+    min-width: 600px;
+  }
+  
+  .time-cell {
+    padding: 0.6em;
+  }
+  
+  .time-label {
+    font-size: 0.9em;
+  }
+  
+  .time-range {
+    font-size: 0.8em;
+  }
+  
+  .schedule-cell {
+    padding: 0.4em;
+    min-height: 50px;
+  }
+  
+  .doctor-tag {
+    font-size: 0.65em;
+    padding: 0.15em 0.3em;
+    min-width: 30px;
+  }
+  
+  .doctor-legend {
+    justify-content: flex-start;
+  }
+  
+  .legend-item {
+    padding: 0.4em 0.8em;
+    font-size: 0.9em;
+  }
+  
+  /* ネット予約ボタンのレスポンシブ */
+  .reservation-button {
+    font-size: 1em;
+    padding: 1em 1.5em;
+  }
+  
+  .reservation-header h1 {
+    font-size: 1.5em;
+  }
+  
+  /* 往診リストのレスポンシブ */
+  .visit-list-container {
+    padding: 1em;
+  }
+  
+  .visit-list-header h1 {
+    font-size: 1.8em;
+  }
+  
+  .patient-table {
+    font-size: 0.7em;
+  }
+  
+  .patient-table th,
+  .patient-table td {
+    padding: 0.2em;
+  }
+  
+  .year-input, .month-input, .day-input {
+    width: 50px;
+  }
+  
+  .list-title {
+    font-size: 1.1em;
+    padding: 0.8em;
+  }
+  
+  .visit-list-notes {
+    padding: 1em;
+  }
+  
+  .visit-list-notes li {
+    font-size: 0.8em;
+  }
+  
+  .fax-info {
+    font-size: 1em;
+  }
+  
+  .add-row-btn, .remove-row-btn {
+    font-size: 0.9em;
+    padding: 0.6em 1.2em;
+  }
+  
+  .submit-button {
+    font-size: 1.1em;
+    padding: 1em 2em;
+  }
+  
+  .visit-list-button {
+    font-size: 0.9em;
+    padding: 0.8em 1.5em;
+  }
+  
+  .visit-list-button-container {
+    padding: 1em;
+  }
+  
+  .visit-list-note {
+    font-size: 0.8em;
+  }
+  
+  .attached-lists {
+    padding: 1em;
+  }
+  
+  .attached-list-card {
+    padding: 1.2em;
+  }
+  
+  /* フォームのレスポンシブ */
+  .form-container {
+    padding: 1em;
+  }
+  
+  .reservation-main {
+    margin: 1em auto;
+    padding: 0 0.5em;
+  }
+  
+  .form-section h2 {
+    font-size: 1.1em;
+  }
+  
+  .section-description {
+    font-size: 0.9em;
+    padding: 0.8em;
+  }
+  
+  textarea {
+    min-height: 80px;
+  }
+  
+  .submit-button {
+    font-size: 1.1em;
+    padding: 1em 2em;
+  }
+  
+  .payment-info-box,
+  .pharmacy-info-box {
+    padding: 0.8em;
+    margin-bottom: 1em;
+  }
+  
+  .payment-info-box p,
+  .pharmacy-info-box p {
+    font-size: 0.85em;
+  }
+  
+  .important-section {
+    padding: 1.2em;
+  }
+  
+  .patient-history-section {
+    padding: 1em;
+  }
+  
+  .patient-history-list {
+    max-height: 300px;
+  }
+  
+  .patient-history-card {
+    padding: 1em;
+  }
+  
+  .patient-info h4 {
+    font-size: 1em;
+  }
+  
+  .patient-details {
+    font-size: 0.8em;
+  }
+  
+  .attached-list-card {
+    padding: 1.2em;
+  }
+  
+  /* 画像添付機能のレスポンシブ */
+  .image-cell {
+    min-width: 90px;
+  }
+  
+  .image-thumbnail {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .image-thumbnails {
+    max-width: 90px;
+  }
+  
+  .modal-nav {
+    font-size: 1.5em;
+    padding: 0.5em;
+  }
+  
+  .modal-prev {
+    left: 5px;
+  }
+  
+  .modal-next {
+    right: 5px;
+  }
+}

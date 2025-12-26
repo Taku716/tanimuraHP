@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>往診リスト | 谷村皮フ科</title>
+
+  <!-- CSS（Flaskのstaticから配信） -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- AOS アニメーション用 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+  <!-- Font Awesome アイコン -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* 画像添付機能専用スタイル */
+    .image-cell { min-width: 100px; text-align: center; }
+    .image-upload-container { display: flex; flex-direction: column; gap: 0.5em; align-items: center; }
+    .image-upload-btn {
+      background: linear-gradient(135deg, #2196F3 0%, #64B5F6 100%);
+      color: white; border: none; padding: 0.5em 1em; border-radius: 20px; cursor: pointer;
+      font-size: 0.85em; font-weight: 600; display: flex; align-items: center; gap: 0.3em;
+      transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(33,150,243,0.3);
+    }
+    .image-upload-btn:hover { background: linear-gradient(135deg, #1976D2 0%, #2196F3 100%); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(33,150,243,0.4); }
+    .image-upload-btn i { font-size: 1em; }
+    .image-thumbnails { display: flex; flex-wrap: wrap; gap: 0.3em; justify-content: center; max-width: 100px; }
+    .image-thumbnail { position: relative; width: 35px; height: 35px; border-radius: 5px; overflow: hidden; cursor: pointer; border: 2px solid #e0e0e0; transition: all 0.3s ease; }
+    .image-thumbnail:hover { transform: scale(1.1); border-color: #2196F3; box-shadow: 0 2px 8px rgba(33,150,243,0.3); }
+    .image-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+    .image-remove-btn {
+      position: absolute; top: -5px; right: -5px; background: #f44336; color: white; border: none; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .image-thumbnail:hover .image-remove-btn { opacity: 1; }
+    .image-count { font-size: 0.75em; color: #666; font-weight: 600; background: #e3f2fd; padding: 0.2em 0.5em; border-radius: 10px; }
+
+    /* 画像プレビューモーダル */
+    .image-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); animation: fadeIn 0.3s ease; }
+    .image-modal.active { display: flex; align-items: center; justify-content: center; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-content { position: relative; max-width: 90%; max-height: 90%; animation: zoomIn 0.3s ease; }
+    @keyframes zoomIn { from { transform: scale(0.5); } to { transform: scale(1); } }
+    .modal-content img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+    .modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; }
+    .modal-close:hover { color: #f44336; transform: scale(1.2); }
+    .modal-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.3); color: white; border: none; padding: 1em; cursor: pointer; font-size: 2em; border-radius: 5px; transition: all 0.3s ease; }
+    .modal-nav:hover { background: rgba(255,255,255,0.5); }
+    .modal-prev { left: 20px; } .modal-next { right: 20px; }
+    .modal-info { position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); color: white; font-size: 1.2em; font-weight: 600; }
+
+    /* 列幅の調整 */
+    .name-cell { min-width: 140px; }
+    .gender-cell { min-width: 80px; text-align: center; }
+    .birth-cell { min-width: 110px; }
+    .part-cell { min-width: 70px; }
+    .symptom-cell { min-width: 180px; }
+    .notes-cell { min-width: 180px; }
+    .delete-cell { min-width: 60px; text-align: center; }
+
+    /* 性別選択ボックス */
+    .gender-select { width: 100%; padding: 0.4em; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 0.9em; background: var(--white); cursor: pointer; transition: border-color 0.3s ease; }
+    .gender-select:focus { outline: none; border-color: #4CAF50; }
+
+    /* 氏名入力の強制修正 */
+    input.patient-name-input {
+      margin-bottom: 0.3em !important; font-weight: 600 !important; width: 100% !important;
+      pointer-events: auto !important; cursor: text !important; user-select: text !important;
+      -webkit-user-select: text !important; -moz-user-select: text !important; -ms-user-select: text !important;
+    }
+
+    .patient-kana { font-size: 0.8em; color: var(--text-secondary); }
+    .notes-input { resize: vertical; min-height: 60px; }
+
+    /* 行削除ボタン */
+    .delete-row-btn {
+      background: linear-gradient(135deg, #f44336 0%, #ef5350 100%); color: white; border: none; padding: 0.5em 0.8em;
+      border-radius: 20px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(244,67,54,0.3); display: flex; align-items: center; gap: 0.3em; margin: 0 auto;
+    }
+    .delete-row-btn:hover { background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244,67,54,0.4); }
+    .delete-row-btn i { font-size: 1em; }
+
+    /* リストタイトルを編集可能に */
+    .list-title-editable {
+      text-align: center;
+      font-size: 1.3em;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 1.5em;
+      padding: 1em;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 10px;
+      border: 2px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3em;
+    }
+
+    .list-title-editable input {
+      width: 50px;
+      text-align: center;
+      border: 2px solid #4CAF50;
+      border-radius: 5px;
+      padding: 0.2em;
+      font-size: 1em;
+      font-weight: 700;
+      background: white;
+    }
+
+    .list-title-editable input:focus {
+      outline: none;
+      border-color: #2196F3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    /* 備考欄スタイル */
+    .facility-remarks-section {
+      background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+      padding: 1.5em;
+      border-radius: 15px;
+      margin-bottom: 2em;
+      border: 2px solid #4CAF50;
+    }
+
+    .facility-remarks-section h3 {
+      color: #2E7D32;
+      margin-bottom: 1em;
+      font-size: 1.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+    }
+
+    .facility-remarks-section textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 1em;
+      border: 2px solid #4CAF50;
+      border-radius: 10px;
+      font-size: 1em;
+      font-family: inherit;
+      resize: vertical;
+      background: white;
+      transition: all 0.3s ease;
+    }
+
+    .facility-remarks-section textarea:focus {
+      outline: none;
+      border-color: #2196F3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    .facility-remarks-section .help-text {
+      margin-top: 0.5em;
+      color: #555;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    /* 送信結果の表示 */
+    .submit-status {
+      margin-top: 1em;
+      padding: 1em;
+      border-radius: 12px;
+      font-weight: 800;
+      display: none;
+    }
+    .submit-status.ok {
+      display:block;
+      background: rgba(46, 125, 50, 0.12);
+      border: 2px solid rgba(46, 125, 50, 0.35);
+      color: #1b5e20;
+    }
+    .submit-status.ng {
+      display:block;
+      background: rgba(244, 67, 54, 0.10);
+      border: 2px solid rgba(244, 67, 54, 0.35);
+      color: #b71c1c;
+    }
+
+    /* ✅施設名 固定表示（編集不可） */
+    .facility-name-fixed {
+      padding: 0.65em 0.9em;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      background: #f6f6f6;
+      font-weight: 800;
+      color: var(--text-dark);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+    .facility-name-fixed .placeholder {
+      color: #888;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body class="visit-list-page">
+  <header class="visit-list-header">
+    <h1 data-aos="fade-down">
+      <i class="fas fa-list-alt"></i>往診リスト
+    </h1>
+    <p data-aos="fade-down" data-aos-delay="200">
+      複数の患者様の往診をまとめて申し込むことができます
+    </p>
+    <a href="{{ url_for('pages.facility') }}" class="back-button">
+      <i class="fas fa-arrow-left"></i> 戻る
+    </a>
+  </header>
+
+  <main class="visit-list-main">
+    <div class="visit-list-container" data-aos="fade-up">
+      <div class="created-lists" id="createdLists" style="display: none;">
+        <h2><i class="fas fa-check-circle"></i> 作成済み往診リスト</h2>
+        <div class="lists-container" id="listsContainer"></div>
+      </div>
+
+      <form class="visit-list-form" id="visitListForm">
+        <div class="list-header">
+          <div class="facility-name-field">
+            <label for="facility-name">施設名</label>
+
+            <!-- ✅ 編集不可：表示専用 -->
+            <div id="facility-name-display" class="facility-name-fixed">
+              <span class="placeholder">読み込み中…</span>
+            </div>
+
+            <!-- ✅ 送信用 hidden（ただしサーバ側で上書きされる想定） -->
+            <input type="hidden" id="facility-name" name="facility-name" value="">
+          </div>
+
+          <div class="date-field">
+            <label>R</label>
+            <input type="number" id="year" name="year" min="1" max="99" placeholder="年" class="year-input">
+            <span>年</span>
+            <input type="number" id="month" name="month" min="1" max="12" placeholder="月" class="month-input">
+            <span>月</span>
+            <input type="number" id="day" name="day" min="1" max="31" placeholder="日" class="day-input">
+            <span>日</span>
+          </div>
+        </div>
+
+        <div class="list-title-editable">
+          <input type="number" id="title-month" name="title-month" min="1" max="12" placeholder="月" style="width: 50px;">
+          <span>月</span>
+          <input type="number" id="title-day" name="title-day" min="1" max="31" placeholder="日" style="width: 50px;">
+          <span>日　往診リスト</span>
+        </div>
+
+        <div class="patient-table-container">
+          <table class="patient-table">
+            <thead>
+              <tr>
+                <th>氏名<br><span class="sub-header">（フリガナ）</span></th>
+                <th>性別</th>
+                <th>生年月日<br><span class="sub-header">年齢</span></th>
+                <th>部位</th>
+                <th>症状</th>
+                <th>自由記載</th>
+                <th>画像</th>
+                <th>削除</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-controls">
+          <button type="button" class="add-row-btn" onclick="addPatientRow()">
+            <i class="fas fa-plus"></i> 患者を追加
+          </button>
+        </div>
+
+        <div class="facility-remarks-section">
+          <h3><i class="fas fa-edit"></i> 備考（施設側記入欄）</h3>
+          <textarea id="facility-remarks" name="facility-remarks" placeholder="施設からの連絡事項やご要望などを自由にご記入ください"></textarea>
+          <p class="help-text">※ここに記載した内容は往診リストと一緒に送信されます</p>
+        </div>
+
+        <div class="visit-list-notes">
+          <ul>
+            <li>※所属疑いの方は、体重記載お願いします。</li>
+            <li>※往診は数人のドクターでさせていただいております。毎回同じ医師ではないことご了承ください。</li>
+            <li>※往診希望の方は往診専用ダイヤルにお電話ください。（090-8143-5372）</li>
+            <li>※保険証・薬局など変更があった場合、ご連絡ください。</li>
+            <li>※往診リストをFAXする際には、保険証も一緒にお願いします。</li>
+            <li>※往診リストは前日の18時までにFAXください。</li>
+          </ul>
+          <div class="fax-info"><strong>谷村皮フ科　FAX　072-833-1293</strong></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="submit-button" id="submitBtn">
+            <i class="fas fa-check"></i>
+            入力完了
+          </button>
+        </div>
+
+        <div id="submitStatus" class="submit-status"></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- 画像プレビューモーダル -->
+  <div id="imageModal" class="image-modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeImageModal()">&times;</span>
+      <button class="modal-nav modal-prev" onclick="navigateImage(-1)"><i class="fas fa-chevron-left"></i></button>
+      <img id="modalImage" src="" alt="プレビュー">
+      <button class="modal-nav modal-next" onclick="navigateImage(1)"><i class="fas fa-chevron-right"></i></button>
+      <div class="modal-info" id="modalInfo"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p><i class="fas fa-copyright"></i> 谷村皮フ科 - 安心の往診医療サービス</p>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // ---- グローバル状態 ----
+    const patientImages = {}; // rowId -> [{data,name}]
+    let currentModalImages = [];
+    let currentModalIndex = 0;
+    let rowCounter = 0;
+
+    // ✅施設名（ログイン中施設）を保持
+    let currentFacilityName = "";
+
+    // JSTで "YYYY/MM/DD HH:MM:SS" を作る（UTCズレ防止）
+    function nowJstString() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const mo = String(d.getMonth()+1).padStart(2,'0');
+      const da = String(d.getDate()).padStart(2,'0');
+      const hh = String(d.getHours()).padStart(2,'0');
+      const mm = String(d.getMinutes()).padStart(2,'0');
+      const ss = String(d.getSeconds()).padStart(2,'0');
+      return `${y}/${mo}/${da} ${hh}:${mm}:${ss}`;
+    }
+
+    // 和暦 → 年齢（大正対応）
+    function convertToAge(input) {
+      const s = (input || "").trim();
+      let y, m, d;
+      const m1 = s.match(/^([THSRthsr])(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/);
+      if (m1) {
+        const era = m1[1].toUpperCase();
+        const ey = parseInt(m1[2]); m = parseInt(m1[3]); d = parseInt(m1[4]);
+        if (era === 'T') y = 1911 + ey;
+        else if (era === 'H') y = 1988 + ey;
+        else if (era === 'S') y = 1925 + ey;
+        else if (era === 'R') y = 2018 + ey;
+        else return '';
+      } else {
+        return '';
+      }
+      const today = new Date();
+      const bd = new Date(y, m - 1, d);
+      let age = today.getFullYear() - bd.getFullYear();
+      const mdiff = today.getMonth() - bd.getMonth();
+      if (mdiff < 0 || (mdiff === 0 && today.getDate() < bd.getDate())) age--;
+      return `${age}歳`;
+    }
+
+    // ✅ /auth/me から施設名を取得して固定表示（JSON以外はエラー扱い・status表示）
+async function loadFacilityName() {
+  const display = document.getElementById('facility-name-display');
+  const hidden  = document.getElementById('facility-name');
+
+  const fail = (msg) => {
+    currentFacilityName = "";
+    display.innerHTML = `<span class="placeholder">${msg}</span>`;
+    hidden.value = "";
+  };
+
+  try {
+    const res = await fetch('/auth/me', {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+
+    // まず status を見て分岐
+    if (res.status === 401) {
+      fail("施設名を取得できません（未ログイン：401）");
+      return;
+    }
+    if (!res.ok) {
+      fail(`施設名を取得できません（HTTP ${res.status}）`);
+      return;
+    }
+
+    // 次に Content-Type を確認（HTMLが返ってきたらここで弾く）
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (!ct.includes("application/json")) {
+      const text = await res.text();
+      console.error("auth/me がJSONではありません:", ct, text.slice(0, 300));
+      fail("施設名を取得できません（JSONではない応答）");
+      return;
+    }
+
+    const json = await res.json().catch(() => ({}));
+    const name = (json.facility_name || json.facilityName || "").toString().trim();
+    if (!name) {
+      fail("施設名を取得できません（facility_name 空）");
+      return;
+    }
+
+    currentFacilityName = name;
+    display.textContent = name;
+    hidden.value = name;
+
+  } catch (e) {
+    console.error("施設名取得失敗:", e);
+    fail("施設名を取得できません（通信エラー）");
+  }
+}
+
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const today = new Date();
+      const reiwaYear = today.getFullYear() - 2018;
+      document.getElementById('year').value = reiwaYear;
+      document.getElementById('month').value = today.getMonth() + 1;
+      document.getElementById('day').value = today.getDate();
+
+      document.getElementById('title-month').value = today.getMonth() + 1;
+      document.getElementById('title-day').value = today.getDate();
+
+      // ✅施設名を先に確定
+      await loadFacilityName();
+
+      // その後に事前入力など
+      checkPrefilledData();
+      preventEnterSubmit();
+      bindSubmit();
+    });
+
+    // 事前入力（履歴からの遷移）
+    function checkPrefilledData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const prefilledData = urlParams.get('prefilledList');
+      if (prefilledData) {
+        try {
+          const listData = JSON.parse(decodeURIComponent(prefilledData));
+          populateFormWithData(listData);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return;
+        } catch (e) {
+          console.error('prefilledList 解析失敗:', e);
+        }
+      }
+      initializeTable();
+    }
+
+    function populateFormWithData(listData) {
+      // ✅施設名は固定：prefilledList からは絶対に上書きしない
+      // document.getElementById('facility-name').value = listData.facilityName || '';
+
+      document.getElementById('year').value = listData.year || '';
+      document.getElementById('month').value = listData.month || '';
+      document.getElementById('day').value = listData.day || '';
+
+      document.getElementById('title-month').value = listData.month || '';
+      document.getElementById('title-day').value = listData.day || '';
+
+      document.getElementById('facility-remarks').value = listData.facilityRemarks || listData.facility_remarks || '';
+
+      const tbody = document.getElementById('patientTableBody');
+      tbody.innerHTML = '';
+
+      (listData.patients || []).forEach((p) => {
+        const rowId = rowCounter++;
+        const row = document.createElement('tr');
+        row.dataset.rowId = rowId;
+
+        // 互換：notes/remarks どちらでも復元できるように
+        const noteVal = (p.remarks ?? p.notes ?? '');
+
+        row.innerHTML = `
+          <td class="name-cell">
+            <input type="text" name="patient-name-${rowId}" placeholder="患者氏名" class="patient-name-input" value="${escapeHtml(p.name || '')}">
+            <input type="text" name="patient-kana-${rowId}" placeholder="フリガナ" class="patient-kana" value="${escapeHtml(p.kana || '')}">
+          </td>
+          <td class="gender-cell">
+            <select name="gender-${rowId}" class="gender-select">
+              <option value="">-</option>
+              <option value="男性" ${p.gender==='男性'?'selected':''}>男性</option>
+              <option value="女性" ${p.gender==='女性'?'selected':''}>女性</option>
+            </select>
+          </td>
+          <td class="birth-cell">
+            <input type="text" name="birth-date-${rowId}" placeholder="例:T10.5.10" class="birth-date" onchange="calculateAge(this)" value="${escapeHtml(p.birthDate || '')}">
+            <div class="age-display" style="margin-top: .3em; color: #666; font-size: .9em; font-weight: bold;">${escapeHtml(p.age || '')}</div>
+          </td>
+          <td class="part-cell"><input type="text" name="part-${rowId}" placeholder="部位" class="part-input" value="${escapeHtml(p.part || '')}"></td>
+          <td class="symptom-cell"><textarea name="symptom-${rowId}" placeholder="症状" class="symptom-input" rows="2">${escapeHtml(p.symptom || '')}</textarea></td>
+          <td class="notes-cell"><textarea name="notes-${rowId}" placeholder="自由記載" class="notes-input" rows="2">${escapeHtml(noteVal)}</textarea></td>
+          <td class="image-cell">
+            <div class="image-upload-container">
+              <input type="file" id="image-input-${rowId}" accept="image/*" multiple style="display:none" onchange="handleImageUpload(this, ${rowId})">
+              <button type="button" class="image-upload-btn" onclick="document.getElementById('image-input-${rowId}').click()">
+                <i class="fas fa-camera"></i> 画像
+              </button>
+              <div class="image-thumbnails" id="thumbnails-${rowId}"></div>
+              <div class="image-count" id="count-${rowId}" style="display:none;">0枚</div>
+            </div>
+          </td>
+          <td class="delete-cell">
+            <button type="button" class="delete-row-btn" onclick="deletePatientRow(this)"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(row);
+
+        // 互換：画像が [{data,name}] or ["dataurl"] のどちらでも復元
+        if (p.images && p.images.length) {
+          if (typeof p.images[0] === "string") {
+            patientImages[rowId] = p.images.map(s => ({ data: s, name: "" }));
+          } else {
+            patientImages[rowId] = p.images;
+          }
+          displayThumbnails(rowId);
+        }
+      });
+
+      for (let i = 0; i < 3; i++) addPatientRow();
+    }
+
+    function escapeHtml(s){
+      return String(s ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function preventEnterSubmit() {
+      const form = document.getElementById('visitListForm');
+      form.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const tag = e.target.tagName;
+          if (tag === 'TEXTAREA') return; // 改行OK
+          if (e.target.type !== 'submit') e.preventDefault();
+        }
+      });
+    }
+
+    function initializeTable() {
+      const tbody = document.getElementById('patientTableBody');
+      tbody.innerHTML = '';
+      for (let i = 0; i < 3; i++) addPatientRow();
+    }
+
+    function addPatientRow() {
+      const tbody = document.getElementById('patientTableBody');
+      const rowId = rowCounter++;
+      const row = document.createElement('tr');
+      row.dataset.rowId = rowId;
+      row.innerHTML = `
+        <td class="name-cell">
+          <input type="text" name="patient-name-${rowId}" placeholder="患者氏名" class="patient-name-input">
+          <input type="text" name="patient-kana-${rowId}" placeholder="フリガナ" class="patient-kana">
+        </td>
+        <td class="gender-cell">
+          <select name="gender-${rowId}" class="gender-select">
+            <option value="">-</option>
+            <option value="男性">男性</option>
+            <option value="女性">女性</option>
+          </select>
+        </td>
+        <td class="birth-cell">
+          <input type="text" name="birth-date-${rowId}" placeholder="例:T10.5.10" class="birth-date" onchange="calculateAge(this)">
+          <div class="age-display" style="margin-top:.3em;color:#666;font-size:.9em;font-weight:bold;"></div>
+        </td>
+        <td class="part-cell"><input type="text" name="part-${rowId}" placeholder="部位" class="part-input"></td>
+        <td class="symptom-cell"><textarea name="symptom-${rowId}" placeholder="症状" class="symptom-input" rows="2"></textarea></td>
+        <td class="notes-cell"><textarea name="notes-${rowId}" placeholder="自由記載" class="notes-input" rows="2"></textarea></td>
+        <td class="image-cell">
+          <div class="image-upload-container">
+            <input type="file" id="image-input-${rowId}" accept="image/*" multiple style="display:none" onchange="handleImageUpload(this, ${rowId})">
+            <button type="button" class="image-upload-btn" onclick="document.getElementById('image-input-${rowId}').click()">
+              <i class="fas fa-camera"></i> 画像
+            </button>
+            <div class="image-thumbnails" id="thumbnails-${rowId}"></div>
+            <div class="image-count" id="count-${rowId}" style="display:none;">0枚</div>
+          </div>
+        </td>
+        <td class="delete-cell">
+          <button type="button" class="delete-row-btn" onclick="deletePatientRow(this)"><i class="fas fa-trash"></i></button>
+        </td>`;
+      tbody.appendChild(row);
+    }
+
+    function deletePatientRow(btn) {
+      const row = btn.closest('tr');
+      const rowId = row.dataset.rowId;
+      if (patientImages[rowId]) delete patientImages[rowId];
+      row.remove();
+      if (!document.getElementById('patientTableBody').children.length) addPatientRow();
+    }
+
+    // 画像
+    function handleImageUpload(input, rowId) {
+      const files = input.files; if (!files.length) return;
+      if (!patientImages[rowId]) patientImages[rowId] = [];
+      Array.from(files).forEach(file => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            patientImages[rowId].push({ data: e.target.result, name: file.name });
+            displayThumbnails(rowId);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+      input.value = '';
+    }
+
+    function displayThumbnails(rowId) {
+      const container = document.getElementById(`thumbnails-${rowId}`);
+      const countEl = document.getElementById(`count-${rowId}`);
+      const images = patientImages[rowId] || [];
+      container.innerHTML = '';
+      if (images.length) {
+        countEl.style.display = 'block';
+        countEl.textContent = `${images.length}枚`;
+        images.forEach((img, i) => {
+          const t = document.createElement('div');
+          t.className = 'image-thumbnail';
+          t.innerHTML = `<img src="${img.data}" alt="患者画像${i+1}">
+                         <button type="button" class="image-remove-btn" onclick="removeImage(${rowId}, ${i})"><i class="fas fa-times"></i></button>`;
+          t.querySelector('img').onclick = () => openImageModal(rowId, i);
+          container.appendChild(t);
+        });
+      } else {
+        countEl.style.display = 'none';
+      }
+    }
+
+    function removeImage(rowId, i) {
+      if (patientImages[rowId]) {
+        patientImages[rowId].splice(i, 1);
+        displayThumbnails(rowId);
+      }
+    }
+
+    function openImageModal(rowId, i) {
+      const imgs = patientImages[rowId] || [];
+      if (!imgs.length) return;
+      currentModalImages = imgs;
+      currentModalIndex = i;
+      document.getElementById('modalImage').src = imgs[i].data;
+      document.getElementById('modalInfo').textContent = `${i+1} / ${imgs.length}`;
+      const modal = document.getElementById('imageModal');
+      modal.classList.add('active');
+      document.querySelector('.modal-prev').style.display = imgs.length > 1 ? 'block' : 'none';
+      document.querySelector('.modal-next').style.display = imgs.length > 1 ? 'block' : 'none';
+    }
+
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.remove('active');
+    }
+
+    function navigateImage(dir) {
+      currentModalIndex += dir;
+      if (currentModalIndex < 0) currentModalIndex = currentModalImages.length - 1;
+      if (currentModalIndex >= currentModalImages.length) currentModalIndex = 0;
+      document.getElementById('modalImage').src = currentModalImages[currentModalIndex].data;
+      document.getElementById('modalInfo').textContent = `${currentModalIndex+1} / ${currentModalImages.length}`;
+    }
+
+    document.addEventListener('keydown', e => {
+      const modal = document.getElementById('imageModal');
+      if (modal.classList.contains('active')) {
+        if (e.key === 'Escape') closeImageModal();
+        else if (e.key === 'ArrowLeft') navigateImage(-1);
+        else if (e.key === 'ArrowRight') navigateImage(1);
+      }
+    });
+
+    document.getElementById('imageModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeImageModal();
+    });
+
+    function calculateAge(inputEl) {
+      const ageEl = inputEl.parentElement.querySelector('.age-display');
+      ageEl.textContent = convertToAge(inputEl.value);
+    }
+
+    function setStatus(msg, ok) {
+      const box = document.getElementById("submitStatus");
+      box.className = "submit-status " + (ok ? "ok" : "ng");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function setSubmitting(isSubmitting){
+      const btn = document.getElementById("submitBtn");
+      if(!btn) return;
+      btn.disabled = isSubmitting;
+      btn.style.opacity = isSubmitting ? "0.7" : "1";
+      btn.innerHTML = isSubmitting
+        ? '<i class="fas fa-spinner fa-spin"></i> 送信中…'
+        : '<i class="fas fa-check"></i> 入力完了';
+    }
+
+    // submit 1本化（ここが重要）
+    function bindSubmit() {
+      const visitListForm = document.getElementById('visitListForm');
+      if (!visitListForm) {
+        console.error('visitListForm が見つかりません');
+        return;
+      }
+
+      visitListForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        setSubmitting(true);
+        document.getElementById("submitStatus").style.display = "none";
+
+        const fd = new FormData(this);
+
+        // ✅ hiddenに入っている施設名（/auth/me由来）
+        const facilityName = (fd.get('facility-name') || "").toString().trim();
+
+        const year = (fd.get('year') || "").toString().trim();
+        const month = (fd.get('month') || "").toString().trim();
+        const day = (fd.get('day') || "").toString().trim();
+        const titleMonth = (document.getElementById('title-month').value || "").toString().trim();
+        const titleDay = (document.getElementById('title-day').value || "").toString().trim();
+        const facilityRemarks = (document.getElementById('facility-remarks').value || "").toString().trim();
+
+        if (!facilityName) {
+          setSubmitting(false);
+          setStatus("施設名を取得できていないため送信できません。施設ログイン状態を確認してください。", false);
+          return;
+        }
+
+        const patients = [];
+        const rows = document.getElementById('patientTableBody').children;
+
+        Array.from(rows).forEach(row => {
+          const rowId = row.dataset.rowId;
+
+          const name = (row.querySelector('.patient-name-input')?.value || "").trim();
+          const kana = (row.querySelector('.patient-kana')?.value || "").trim();
+          const gender = (row.querySelector('.gender-select')?.value || "").trim();
+          const birth = (row.querySelector('.birth-date')?.value || "").trim();
+          const age = (row.querySelector('.age-display')?.textContent || "").trim();
+          const part = (row.querySelector('.part-input')?.value || "").trim();
+          const symptom = (row.querySelector('.symptom-input')?.value || "").trim();
+          const notes = (row.querySelector('.notes-input')?.value || "").trim();
+          const imagesObj = patientImages[rowId] || [];
+
+          // 行が空なら無視
+          const hasAny = (name || kana || gender || birth || part || symptom || notes || imagesObj.length);
+          if (!hasAny) return;
+
+          // images: [{data,name}] -> ["dataurl", ...]
+          const images = imagesObj
+            .map(x => x && x.data ? x.data : null)
+            .filter(Boolean);
+
+          patients.push({
+            name,
+            kana,
+            gender,
+            birthDate: birth,
+            age,
+            part,
+            symptom,
+            remarks: notes,
+            images
+          });
+        });
+
+        if (patients.length === 0) {
+          setSubmitting(false);
+          setStatus("患者が0名のため送信できません。少なくとも1名入力してください。", false);
+          return;
+        }
+
+        // 送るデータ（サーバ側で facility_name は上書きされる）
+        const listData = {
+          createdAt: nowJstString(),
+          facilityName,        // 互換維持
+          facility_name: facilityName, // 互換維持（サーバ上書き前提）
+          year,
+          month,
+          day,
+          titleMonth,
+          titleDay,
+          facilityRemarks,
+          patients
+        };
+
+        // サーバー保存（成功/失敗を必ず判定）
+        let json = {};
+        try {
+          const res = await fetch('/api/visit-list', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(listData),
+            credentials: "same-origin"
+          });
+
+          const ct = res.headers.get("content-type") || "";
+          if (!ct.includes("application/json")) {
+            const text = await res.text();
+            console.error("JSONではない応答（ログイン切れの可能性）:", res.status, text.slice(0, 300));
+            setSubmitting(false);
+            setStatus("保存に失敗しました（ログイン切れの可能性）。施設ログインを確認してください。", false);
+            return;
+          }
+
+          json = await res.json().catch(() => ({}));
+          if (!res.ok || json.ok !== true) {
+            console.error("保存失敗:", res.status, json);
+            setSubmitting(false);
+            setStatus("サーバー保存に失敗しました。", false);
+            return;
+          }
+
+          // ✅ api.py は {ok:true, id: ...} を返す
+          setStatus(`送信しました（受付ID: ${json.id}）。施設ページに戻ります。`, true);
+
+        } catch (error) {
+          console.error('サーバー保存でエラー:', error);
+          setSubmitting(false);
+          setStatus("通信エラーで保存できませんでした。", false);
+          return;
+        }
+
+        // 施設ページへ戻る（URLに巨大データを載せない）
+        const facilityUrl = "{{ url_for('pages.facility') }}";
+        window.location.href = facilityUrl + "?sent=1&id=" + encodeURIComponent(json.id || "");
+
+      });
+    }
+  </script>
+</body>
+</html>
